@@ -1,4 +1,4 @@
-﻿# Saebyok (새벽)
+﻿# 《새벽》 Saebyok
 **A Chosongul Transliterator Webapp**
 
 Saebyok is a client-side, predictive web-based text editor that allows users to type Chosongul (Korean) using the modified DPRK standard of McCune-Reischauer romanization rules. It is designed to be fast, responsive, and completely functional without a backend server.
