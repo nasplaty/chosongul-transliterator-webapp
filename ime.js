@@ -1357,6 +1357,8 @@ function updateHighlights() {
   }
 }
 
+editor.addEventListener('focus', () => { triggerTypingState(); });
+
 editor.addEventListener('input', () => {
   updateHighlights();
   triggerTypingState();
