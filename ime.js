@@ -1357,7 +1357,7 @@ function updateHighlights() {
   }
 }
 
-editor.addEventListener('focus', () => { triggerTypingState(); });
+editor.addEventListener('pointerdown', () => { if (window.innerWidth <= 900) triggerTypingState(); });
 
 editor.addEventListener('input', () => {
   updateHighlights();
