@@ -800,6 +800,22 @@ function setCaretPosition(element, offset) {
 }
 
 // ── Hero → Navbar transition ────────────────────────────────────────────
+
+// -- Visual Viewport Sync for Mobile Keyboard --------------------------------
+function syncVisualViewport() {
+  if (window.visualViewport) {
+    const vv = window.visualViewport;
+    document.documentElement.style.setProperty('--vv-height', vv.height + 'px');
+    document.documentElement.style.setProperty('--vv-top', vv.offsetTop + 'px');
+  }
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncVisualViewport);
+  window.visualViewport.addEventListener('scroll', syncVisualViewport);
+  syncVisualViewport();
+}
+
+
 let hasTyped = false;
 
 function triggerTypingState() {
