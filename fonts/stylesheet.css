@@ -1,0 +1,18 @@
+@font-face {
+    font-family: 'PKS HwanGothic';
+    src: url('PIC-HwanGothic-Light-KP-92KSC.woff2') format('woff2'),
+        url('PIC-HwanGothic-Light-KP-92KSC.woff') format('woff');
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'PKS HwanGothic';
+    src: url('PIC-HwanGothic-Black-KP-92KSC.woff2') format('woff2'),
+        url('PIC-HwanGothic-Black-KP-92KSC.woff') format('woff');
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
+

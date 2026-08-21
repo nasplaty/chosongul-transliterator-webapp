@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — 새벽 1.0</title>
+  <meta name="theme-color" content="#07080E" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/x-icon" href="img/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16x16.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="ime.css" />
+  <style>
+    .error-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 2rem;
+      gap: 1.5rem;
+    }
+    .error-logo { height: 56px; opacity: 0.85; margin-bottom: 0.5rem; }
+    .error-code {
+      font-size: clamp(5rem, 15vw, 8rem);
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1;
+      letter-spacing: -2px;
+    }
+    .error-title {
+      font-size: clamp(1.1rem, 3vw, 1.4rem);
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-top: -0.5rem;
+    }
+    .error-desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      max-width: 360px;
+      line-height: 1.6;
+    }
+    .divider-line {
+      width: 48px; height: 2px;
+      background: linear-gradient(135deg, #a78bfa, #06b6d4);
+      border-radius: 2px; opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true"></div>
+  <div class="error-page">
+    <img src="img/saebyoklogo2.png" alt="새벽" class="error-logo" />
+    <div class="error-code">404</div>
+    <p class="error-title">Page Not Found</p>
+    <div class="divider-line"></div>
+    <p class="error-desc">The page you're looking for doesn't exist or may have been moved.</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+﻿{
+  "name": "《새벽》 1.0 | 현대로마문자 - 조선글 건반입력체계",
+  "short_name": "새벽",
+  "description": "A lightweight Korean predictive input engine. Type DPR Korean standard McCune-Reischauer romanisation and get instant Chosongul word suggestions.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07080E",
+  "theme_color": "#07080E",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "img/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "img/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "utilities"],
+  "lang": "en"
+}
