@@ -1477,5 +1477,6 @@ body {
 
 @media (max-width: 600px) {
   .modal-overlay { padding-top: 82px !important; padding-bottom: 24px !important; align-items: flex-start !important; }
+  .modal-content { max-height: calc(100dvh - 120px) !important; }
   .hero-logo.is-hiding { opacity: 0 !important; filter: blur(14px) !important; transform: scale(0.95) !important; pointer-events: none !important; visibility: hidden !important; height: 0 !important; padding: 0 !important; margin: 0 !important; overflow: hidden !important; }
 }
