@@ -305,9 +305,7 @@
         const observer = new MutationObserver((mutations) => {
           for (let m of mutations) {
             if (m.attributeName === 'class' && appLoader.classList.contains('loader-hidden')) {
-              setTimeout(() => {
-                splashScreen.classList.add('splash-hidden');
-              }, 3000);
+              setTimeout(() => { splashScreen.classList.add('splash-hidden'); if (!localStorage.getItem('saebyok_tutorial_seen')) { setTimeout(() => { const tutBtn = document.getElementById('btn-tutorial'); if (tutBtn) tutBtn.click(); localStorage.setItem('saebyok_tutorial_seen', 'true'); }, 500); } }, 3000);
               observer.disconnect();
             }
           }
