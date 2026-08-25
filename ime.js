@@ -563,6 +563,19 @@ function getComplexity(word) {
 
 
 
+function hasBN(word) {
+  for (let i = 0; i < word.length - 1; i++) {
+    const cp1 = word.charCodeAt(i);
+    const cp2 = word.charCodeAt(i + 1);
+    if (cp1 >= 44032 && cp1 <= 55203 && cp2 >= 44032 && cp2 <= 55203) {
+      const jong1 = (cp1 - 44032) % 28;
+      const cho2 = Math.floor((cp2 - 44032) / 588);
+      if (jong1 === 17 && cho2 === 2) return true; // ㅂ(17), ㄴ(2)
+    }
+  }
+  return false;
+}
+
 function smartScoreTokenize(r) {
   if (typeof dbIndex === 'undefined' || !dbIndex || !r) return null;
   const m = new Map();
@@ -572,8 +585,15 @@ function smartScoreTokenize(r) {
     let b = null;
     for (let e = i + 1; e <= r.length; e++) {
       const rawChunk = r.slice(i, e);
-      // Generate possible aliases (e.g. z -> j, f -> p)
-      const aliases = [rawChunk, rawChunk.replace(/z/g, 'j').replace(/x/g, 'ks').replace(/th/g, 't').replace(/f/g, 'p').replace(/v/g, 'b').replace(/q/g, 'k')];
+      // Generate possible aliases
+      let baseAlias = rawChunk.replace(/z/g, 'j').replace(/x/g, 'ks').replace(/th/g, 't').replace(/f/g, 'p').replace(/v/g, 'b').replace(/q/g, 'k');
+      let aliases = [rawChunk];
+      if (baseAlias !== rawChunk) aliases.push(baseAlias);
+      
+      if (rawChunk.includes('mn')) {
+        aliases.push(rawChunk.replace(/mn/g, 'pn'));
+        if (baseAlias !== rawChunk) aliases.push(baseAlias.replace(/mn/g, 'pn'));
+      }
       
       for (const k of aliases) {
         if (dbIndex[k] && dbIndex[k].length > 0) {
@@ -581,7 +601,10 @@ function smartScoreTokenize(r) {
           const rm = d(e);
           if (rm !== null) {
             const lengthBonus = rawChunk.length * rawChunk.length * 1000000;
-            const s = lengthBonus + t[1] + rm.score;
+            let s = lengthBonus + t[1] + rm.score;
+            if (rawChunk.includes('mn') && t[0] && hasBN(t[0])) {
+              s += 500000; // Boost ㅂㄴ matches
+            }
             if (!b || s > b.score) b = { score: s, chosongul: t[0] + rm.chosongul };
           }
         }
@@ -623,10 +646,16 @@ function runSuggest(query) {
 
   // 1.5 Smart Compound Scoring
   const rawRoman = typedWord.replace(/[^a-z]/g, '');
-  const sm = smartScoreTokenize(rawRoman);
-  if (sm && sm.chosongul) {
-    if (!results.find(x => x.word === sm.chosongul)) {
-      results.push({ word: sm.chosongul, frequency: '?', _internalFreq: sm.score, romanKey: typedWord });
+  const smList = [smartScoreTokenize(rawRoman)];
+  if (rawRoman.includes('mn')) {
+    smList.push(smartScoreTokenize(rawRoman.replace(/mn/g, 'pn')));
+  }
+
+  for (const sm of smList) {
+    if (sm && sm.chosongul) {
+      if (!results.find(x => x.word === sm.chosongul)) {
+        results.push({ word: sm.chosongul, frequency: '?', _internalFreq: sm.score, romanKey: typedWord });
+      }
     }
   }
 
@@ -734,6 +763,24 @@ function runSuggest(query) {
         break;
       }
     }
+  }
+
+  if (typedWord.includes('mn')) {
+    results.sort((a, b) => {
+      const aIsTop = a.frequency >= 999998;
+      const bIsTop = b.frequency >= 999998;
+      
+      if (aIsTop && !bIsTop) return -1;
+      if (!aIsTop && bIsTop) return 1;
+      if (aIsTop && bIsTop) return 0;
+      
+      const aBN = hasBN(a.word);
+      const bBN = hasBN(b.word);
+      
+      if (aBN && !bBN) return -1;
+      if (!aBN && bBN) return 1;
+      return 0;
+    });
   }
 
   results = results.filter(r => isWordValidKPS(r.word));
