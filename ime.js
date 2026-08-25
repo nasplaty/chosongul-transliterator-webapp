@@ -486,12 +486,25 @@ async function loadDB() {
 // SECTION 3 — Query engine
 // ═══════════════════════════════════════════════════════════════════
 
+// KPS 9566 valid Chosongul syllable set filter
+const VALID_CHOSONGUL_CHARS = new Set("가각간갇갈갉갊감갑값갓갔강갖갗같갚갛개객갠갤갬갭갯갰갱갸갹갼걀걈걋걍걔걘걜거걱건걷걸걹걺검겁것겄겅겆겉겊겋게겍겐겔겜겝겟겠겡겨격겪견겯결겸겹겻겼경곁계곈곌곕곗고곡곤곧골곪곬곯곰곱곳공곶곺과곽관괃괄괆괌괍괏괐광괘괙괜괠괩괬괭괴괵괸괼굄굅굇굈굉교굔굘굡굣구국군굳굴굵굶굻굼굽굿궁궂궈궉권궐궘궜궝궤궥궷귀귁귄귈귐귑귓규균귤귬귱그극근귿글긁긇금급긋긍긔기긱긴긷길긺김깁깃깅깆깇깉깊까깍깎깐깓깔깖깜깝깟깠깡깥깨깩깬깰깸깹깻깼깽꺄꺅꺈꺌꺠꺼꺽꺾껀껄껌껍껏껐껑께껙껜껠껨껩껫껬껭껴껸껼꼇꼈꼍꼐꼬꼭꼰꼱꼲꼴꼼꼽꼿꽁꽂꽃꽈꽉꽌꽐꽛꽜꽝꽤꽥꽨꽬꽹꾀꾁꾄꾈꾐꾑꾕꾜꾸꾹꾼꾿꿀꿇꿈꿉꿋꿍꿎꿔꿘꿜꿥꿧꿨꿩꿰꿱꿴꿸뀀뀁뀄뀅뀌뀐뀔뀜뀝뀡뀨끄끅끈끊끌끎끓끔끕끗끙끝끼끽낀낄낌낍낏낑나낙낚낛난낟날낡낢남납낫났낭낮낯낱낳내낵낸낼냄냅냇냈냉냐냑냔냘냠냡냥냬너넉넊넋넌널넒넓넘넙넛넜넝넢넣네넥넨넬넴넵넷넸넹녀녁년녈념녑녓녔녕녘녜녠노녹논놀놂놈놉놋농높놓놔놘놜놧놨놰뇌뇐뇔뇜뇝뇟뇨뇩뇬뇰뇸뇹뇻뇽누눅눈눋눌눔눕눗눙눞눠눨눳눴눼뉘뉜뉠뉨뉩뉭뉴뉵뉸뉼늄늅늉느늑는늘늙늚늠늡늣능늦늪늬늰늴늼닁니닉닌닐닒님닙닛닝닢다닥닦단닫달닭닮닯닲닳담답닷닸당닺닻닾닿대댁댄댈댐댑댓댔댕댜댸더덕덖던덛덜덞덟덤덥덧덨덩덫덮덯데덱덴덷델뎀뎁뎃뎄뎅뎌뎐뎔뎠뎡뎨뎬도독돈돋돌돎돐돔돕돗동돛돝돠돤돨돼됀됄됐되된될됨됩됫됬됭됴두둑둔둘둠둡둣둥둬둰둴둼둿뒀뒈뒝뒤뒥뒨뒬뒴뒵뒷뒹듀듄듈듐듕드득든듣들듥듦듧듬듭듯등듸듼딀딉딍디딕딘딛딜딤딥딧딨딩딪딮따딱딲딴딸딿땀땁땃땄땅땋때땍땐땔땜땝땟땠땡땨땰떠떡떤떨떪떫떰떱떳떴떵떻떼떽뗀뗄뗌뗍뗏뗐뗑뗘뗬또똑똔똘똠똡똣똥똬똰똴뙈뙉뙤뙨뚀뚜뚝뚠뚤뚫뚬뚭뚱뚸뛌뛔뛰뛴뛸뜀뜁뜅뜌뜨뜩뜬뜯뜰뜸뜹뜻뜽띄띅띈띌띔띕띙띠띡띤띨띰띱띳띵라락란랄람랍랏랐랑랒랖랗래랙랜랠램랩랫랬랭랴략랸랼럄럅럇량럐러럭런럴럼럽럿렀렁렆렇레렉렌렐렘렙렛렜렝려력련렬렴렵렷렸령례롄롈롑롓로록론롤롬롭롯롱롶롸롼뢉뢍뢔뢨뢰뢴뢸룀룁룃룄룅료룐룔룜룝룟룡루룩룬룰룸룹룻룽뤄뤘뤠뤼뤽륀륄륌륏륑류륙륜률륨륩륫륭르륵른를름릅릇릉릊릍릎릐릔릘릠리릭린릴림립릿링맆마막만많맏말맑맒맘맙맛망맞맟맡맣매맥맨맬맴맵맷맸맹맺먀먁먄먈먐먕먜머먹먼멀멁멂멈멉멋멌멍멎멓메멕멘멜멤멥멧멨멩며멱면멸몀몁몃몄명몇몌몐모목몫몬몯몰몲몸몹못몽뫃뫄뫈뫘뫙뫠뫼묀묄묌묍묏묑묘묜묠묩묫무묵묶문묻물묽묾뭄뭅뭇뭉뭍뭏뭐뭔뭘뭠뭡뭣뭤뭬뮈뮌뮐뮤뮥뮨뮬뮴뮷뮹므믄믈믐믑믓믕믜믠믬미믹민믿밀밂밈밉밋밌밍및밑바박밖밗반받발밝밞밟밤밥밧방밭배백밴밷밸뱀뱁뱃뱄뱅뱉뱌뱍뱐뱜뱝뱨버벅번벋벌벍벎범법벗벘벙벚벜베벡벤벧벨벰벱벳벴벵벼벽변별볌볍볏볐병볓볕볘볜보복볶본볼봄봅봇봉봏봐봔봡봣봤봬봰뵀뵈뵉뵌뵐뵘뵙뵜뵤뵨뵬부북분붇불붉붊붐붑붓붕붙붚붜붤붯붰붴붸뷔뷕뷘뷜뷩뷰뷴뷸븀븁븃븅브븍븐블븜븝븟븡븨븬븰븽비빅빈빌빎빔빕빗빙빚빛빠빡빤빨빪빰빱빳빴빵빻빼빽뺀뺄뺌뺍뺏뺐뺑뺘뺙뺜뺨뺴뻐뻑뻔뻗뻘뻠뻣뻤뻥뻬뻭뻰뻴뻼뼁뼈뼉뼘뼙뼛뼜뼝뽀뽁뽄뽈뽐뽑뽓뽕뽜뾔뾰뿅뿌뿍뿐뿔뿜뿝뿟뿡뿨쀠쀼쁑쁘쁜쁠쁨쁩쁴삐삑삔삘삠삡삣삥사삭삯산삳살삵삶삼삽삿샀상샅새색샌샐샘샙샛샜생샤샥샨샬샴샵샷샹섀섄섈섐섕서석섞섟선섣설섦섧섬섭섯섰성섶세섹센셀셈셉셋셌셍셑셒셔셕션셜셤셥셧셨셩셰셴셸솅소속솎손솓솔솖솜솝솟송솥솨솩솬솰솻솽쇄쇈쇌쇔쇗쇘쇠쇡쇤쇨쇰쇱쇳쇴쇵쇼쇽숀숄숌숍숏숑수숙순숟술숨숩숫숭숯숱숲숴쉈쉐쉑쉔쉘쉠쉡쉥쉬쉭쉰쉴쉼쉽쉿슁슈슉슌슐슘슙슛슝스슥슨슬슭슲슳슴습슷승싀싄시식신싣실싫심십싯싱싶싸싹싻싼쌀쌈쌉쌋쌌쌍쌓쌔쌕쌘쌜쌤쌥쌧쌨쌩쌰쌴쌸썅썌써썩썪썬썰썲썸썹썻썼썽쎄쎅쎈쎌쎔쎕쎙쎠쎼쏀쏘쏙쏜쏟쏠쏢쏨쏩쏫쏭쏴쏵쏸쏼쐇쐈쐉쐐쐑쐤쐬쐭쐰쐴쐼쐽쑀쑈쑌쑐쑘쑝쑤쑥쑨쑬쑴쑵쑹쒀쒔쒜쒠쒭쒸쒼쓔쓘쓧쓩쓰쓱쓴쓸쓺쓿씀씁씅씌씐씔씜씨씩씬씯씰씸씹씻씼씽아악안앉않알앍앎앒앓암압앗았앙앝앞앟애액앤앨앰앱앳앴앵야약얀얃얄얇얌얍얏얐양얕얗얘얜얠얩어억언얹얻얼얽얾엄업없엇었엉엊엌엎엏에엑엔엘엠엡엣엤엥여역엮연엳열엶엷염엽엾엿였영옅옆옇예옌옐옘옙옛옜옝오옥온올옭옮옰옳옴옵옷옹옻옾와왁완왇왈왐왑왓왔왕왜왝왠왬왯왱외왹왼욀욈욉욋욍요욕욘욜욤욥욧용우욱운울욹욺움웁웃웅워웍원월웜웝웟웠웡웨웩웬웰웸웹웻웽윁위윅윈윌윔윕윗윙유육윤율윰윱윳융윷으윽은읃을읅읊음읍읏응읒읓읔읕읖읗의읜읠읨읫이익인일읽읾잃임입잇있잉잊잎자작잔잖잗잘잚잠잡잣잤장잦재잭잰잴잼잽잿쟀쟁쟈쟉쟌쟎쟐쟘쟙쟝쟤쟨쟬저적전절젊점접젓젔정젖제젝젠젤젬젭젯젰젱젶져젹젼졀졈졉졋졌졍졔졘졜조족존졸졺좀좁좃종좆좇좋좌좍좐좔좝좟좡좨좼좽죄죈죌죔죕죗죘죙죠죡죤죨죰죵주죽준줄줅줆줌줍줏중줘줬줴줸줼쥄쥅쥈쥐쥑쥔쥗쥘쥠쥡쥣쥬쥰쥴쥼즁즈즉즌즐즘즙즛증즤지직진짇질짊짐집짓징짖짙짚짜짝짠짢짤짧짬짭짯짰짱째짹짼쨀쨈쨉쨋쨌쨍쨔쨘쨤쨩쨰쨴쩌쩍쩐쩔쩗쩜쩝쩟쩠쩡쩨쩩쩬쩰쩸쩹쩽쪄쪘쪠쪼쪽쫀쫄쫌쫍쫏쫑쫒쫓쫗쫘쫙쫜쫠쫬쫭쫴쬈쬐쬔쬘쬠쬡쬤쬬쬰쬼쭁쭈쭉쭌쭐쭘쭙쭛쭝쭤쭸쭹쮀쮜쮸쯀쯔쯕쯘쯜쯤쯧쯩쯪쯰쯴찌찍찐찔찜찝찟찡찢찦찧차착찬찮찰참찹찻찼창찾채책챈챌챔챕챗챘챙챠챤챦챨챰챱챵챼처척천철첨첩첫첬청체첵첸첼쳄쳅쳇쳈쳉쳐쳑쳔쳘쳤쳬쳰촁초촉촌촐촘촙촛총촤촥촨촬촹쵀쵄최쵠쵤쵬쵭쵯쵱쵸쵼춀춈추축춘춛출춤춥춧충춰췃췄췌췐취췬췰췸췹췻췽츄츈츌츔츙츠측츤츨츰츱츳층츼치칙친칟칠칡침칩칫칭카칵칸칼캄캅캇캈캉캎캐캑캔캘캠캡캣캤캥캪캬캭캰캼캽컁컈커컥컨컫컬컴컵컷컸컹컽컾케켁켄켈켐켑켓켕켜켠켤켬켭켯켰켱켸코콕콘콜콤콥콧콩콰콱콴콸쾀쾅쾌쾐쾔쾡쾨쾰쿄쿠쿡쿤쿨쿰쿱쿳쿵쿼퀀퀄퀑퀘퀙퀠퀭퀴퀵퀸퀼큄큅큇큉큐큔큘큠크큭큰클큼큽킁킈키킥킨킬킴킵킷킹킾타탁탄탈탉탐탑탓탔탕탚태택탠탤탬탭탯탰탱탶탸탼턍턔터턱턴털턺텀텁텃텄텅테텍텐텔템텝텟텡텦텨텬텼톄톈토톡톤톨톰톱톳통톺톼퇀퇘퇴퇸툇툉툐투툭툰툴툼툽툿퉁퉈퉜퉤퉨퉸튀튁튄튈튐튑튕튜튠튤튬튱트특튼튿틀틂틈틉틋틍틔틘틜틤틥티틱틴틸팀팁팃팅파팍팎판팔팖팜팝팟팠팡팥패팩팬팰팸팹팻팼팽퍄퍅퍠퍼퍽펀펄펌펍펏펐펑페펙펜펠펨펩펫펭펲펴펵편펼폄폅폇폈평폐폔폘폡폣포폭폰폴폼폽폿퐁퐈퐝푀푄표푠푤푭푯푸푹푼푿풀풂품풉풋풍풔풩퓌퓐퓔퓜퓟퓨퓬퓰퓸퓻퓽프픈플픔픕픗픙픠픤피픽핀필핌핍핏핑하학한할핥함합핫항해핵핸핼햄햅햇했행햐향햬허헉헌헐헒헕헗험헙헛헝헤헥헨헬헴헵헷헸헹혀혁현혈혐협혓혔형혜혠혤혭호혹혼혿홀홅홈홉홋홍홑화확환활홤홥홧황홰홱홴횃횄횅회획횐횔횝횟횡효횬횰횹횻후훅훈훌훑훔훕훗훙훠훡훤훨훰훵훼훽휀휄휑휘휙휜휠휨휩휫휭휴휵휸휼흄흇흉흐흑흔흖흗흘흙흝흠흡흣흥흩희흰흴흼흽힁히힉힌힐힘힙힛힝");
+function isWordValidKPS(word) {
+  for (let i = 0; i < word.length; i++) {
+    const char = word[i];
+    if (char >= "\uAC00" && char <= "\uD7A3") {
+      if (!VALID_CHOSONGUL_CHARS.has(char)) return false;
+    }
+  }
+  return true;
+}
+
 const HONORIFIC_NAMES = {
   'kimilsung': '김일성',
   'kimilsong': '김일성',
   'kimjongil': '김정일',
   'kimjongun': '김정은',
   'kimjungeun': '김정은',
+  'kimjongsuk': '김정숙',
   'wonsunim': '원수님',
   'janggunim': '장군님',
   'janggunnim': '장군님',
@@ -547,6 +560,39 @@ function getComplexity(word) {
 }
 
 /** Full suggest pipeline for a typed roman word. */
+
+
+
+function smartScoreTokenize(r) {
+  if (typeof dbIndex === 'undefined' || !dbIndex || !r) return null;
+  const m = new Map();
+  function d(i) {
+    if (i === r.length) return { score: 0, chosongul: '' };
+    if (m.has(i)) return m.get(i);
+    let b = null;
+    for (let e = i + 1; e <= r.length; e++) {
+      const rawChunk = r.slice(i, e);
+      // Generate possible aliases (e.g. z -> j, f -> p)
+      const aliases = [rawChunk, rawChunk.replace(/z/g, 'j').replace(/x/g, 'ks').replace(/th/g, 't').replace(/f/g, 'p').replace(/v/g, 'b').replace(/q/g, 'k')];
+      
+      for (const k of aliases) {
+        if (dbIndex[k] && dbIndex[k].length > 0) {
+          const t = dbIndex[k][0];
+          const rm = d(e);
+          if (rm !== null) {
+            const lengthBonus = rawChunk.length * rawChunk.length * 1000000;
+            const s = lengthBonus + t[1] + rm.score;
+            if (!b || s > b.score) b = { score: s, chosongul: t[0] + rm.chosongul };
+          }
+        }
+      }
+    }
+    m.set(i, b);
+    return b;
+  }
+  return d(0);
+}
+
 function runSuggest(query) {
   if (query === '"' || query === "'") {
     showCandidates(query, [
@@ -574,6 +620,18 @@ function runSuggest(query) {
 
   // 1. Query JSON index (Native matches)
   let results = queryDB(romanKeys, 10);
+
+  // 1.5 Smart Compound Scoring
+  const rawRoman = typedWord.replace(/[^a-z]/g, '');
+  const sm = smartScoreTokenize(rawRoman);
+  if (sm && sm.chosongul) {
+    if (!results.find(x => x.word === sm.chosongul)) {
+      results.push({ word: sm.chosongul, frequency: '?', _internalFreq: sm.score, romanKey: typedWord });
+    }
+  }
+
+
+  
   
   // 2. Fallback Grammar/Stemming logic (Derived matches)
   if (results.length < 10 && candidates.size > 0) {
@@ -678,6 +736,7 @@ function runSuggest(query) {
     }
   }
 
+  results = results.filter(r => isWordValidKPS(r.word));
   showCandidates(typedWord, results, isTooLong);
 }
 
@@ -836,7 +895,7 @@ function showCandidates(query, allResults, isTooLong = false) {
     if (isTooLong) {
       showToast(`"${query}" is too long for real-time suggestions. Try typing word-by-word`);
     } else {
-      showToast(`No match for "${query}". Please try foreign mode for loanwords`);
+      showToast(`No dictionary match for "${query}". Try exploring different spelling combinations.`);
     }
     return;
   }
@@ -874,7 +933,11 @@ function renderCandidatePage() {
         : `<span class="candidate-freq" style="color:var(--warning)">?</span>`;
 
     const isHonorific = (item.word === '김일성' || item.word === '김정일' || item.word === '김정은');
-    const wordClass = isHonorific ? 'candidate-word honorific' : 'candidate-word';
+    const isPinkHonorific = (item.word === '김정숙');
+    
+    let wordClass = 'candidate-word';
+    if (isHonorific) wordClass += ' honorific';
+    if (isPinkHonorific) wordClass += ' honorific-pink';
 
     li.innerHTML = `
       <span class="candidate-num">${keyLabel}</span>
@@ -1008,7 +1071,10 @@ function confirmCandidate(index) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
-  editor.innerHTML = escaped.replace(/(김일성|김정일|김정은)/g, '<span class="honorific">$1</span>');
+  const isHonorificsEnabled2 = localStorage.getItem('setting_honorifics') !== 'false';
+    editor.innerHTML = isHonorificsEnabled2 ? escaped
+      .replace(/(김정은|김일성|김정일)/g, '<span class="honorific">$1</span>')
+      .replace(/(김정숙)/g, '<span class="honorific-pink">$1</span>') : escaped;
   
   setCaretPosition(editor, newCaretPos);
 
@@ -1040,10 +1106,37 @@ function toggleMode() {
     btnMobileMode.textContent = state.foreignMode ? 'Switch to KP Standard' : 'Switch to Foreign Mode';
   }
 
-  showToast(state.foreignMode ? 'Foreign mode activated' : 'KP Standard mode');
+  
+
+
+    
+    const btnForeignSettings = document.getElementById('btn-foreign-mode-settings');
+    if (btnForeignSettings) {
+      btnForeignSettings.classList.toggle('on', state.foreignMode);
+      btnForeignSettings.setAttribute('aria-checked', state.foreignMode ? 'true' : 'false');
+      const fmText = btnForeignSettings.querySelector('.fm-text');
+      if (fmText) fmText.textContent = state.foreignMode ? 'ON' : 'OFF';
+    }
+
+    showToast(state.foreignMode ? 'Foreign mode activated' : 'KP Standard mode');
 }
 
 if (btnMode) btnMode.addEventListener('click', toggleMode);
+
+  const btnForeignSettings = document.getElementById('btn-foreign-mode-settings');
+  if (btnForeignSettings) {
+    btnForeignSettings.addEventListener('click', () => {
+      toggleMode();
+      // Sync toggle-switch state
+      const isOn = state.foreignMode;
+      btnForeignSettings.classList.toggle('on', isOn);
+      btnForeignSettings.setAttribute('aria-checked', isOn ? 'true' : 'false');
+      const fmText = btnForeignSettings.querySelector('.fm-text');
+      if (fmText) fmText.textContent = isOn ? 'ON' : 'OFF';
+      editor.focus();
+    });
+  }
+
 
 // ── Copy ────────────────────────────────────────────────────────────────
 btnCopy.addEventListener('click', async () => {
@@ -1052,7 +1145,8 @@ btnCopy.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(text);
     btnCopy.classList.add('copied');
-    btnCopy.innerHTML = '✓ Copied';
+    btnCopy.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"><polyline points="20 6 9 17 4 12"></polyline></svg> <span class="btn-text">Copied</span>';
+    showToast('Text copied to clipboard');
     setTimeout(() => {
       btnCopy.classList.remove('copied');
       btnCopy.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy`;
@@ -1063,50 +1157,75 @@ btnCopy.addEventListener('click', async () => {
 // ── Clear ─────────────────────────────────────────────────────────────────
 const btnClear = document.getElementById('btn-clear');
 if (btnClear) {
+  const clearModal = document.getElementById('clear-modal');
+  const btnClearConfirm = document.getElementById('btn-clear-confirm');
+  const btnClearCancel = document.getElementById('btn-clear-cancel');
+  
   btnClear.addEventListener('click', () => {
-    editor.innerHTML = '';
-    hideCandidates();
-    updateGhostToken('');
-    updateHighlights();
-    editor.focus();
+    // If editor is already empty, don't bother asking
+    if (!editor.textContent.trim()) return;
+    openModal(clearModal);
   });
+  
+  if (btnClearConfirm) {
+    btnClearConfirm.addEventListener('click', () => {
+      editor.innerHTML = '';
+      hideCandidates();
+      updateGhostToken('');
+      updateHighlights();
+      closeModal(clearModal);
+      editor.focus();
+    });
+  }
+  
+  if (btnClearCancel) {
+    btnClearCancel.addEventListener('click', () => {
+      closeModal(clearModal);
+      editor.focus();
+    });
+  }
 }
 
 // ── Text Size Controls ────────────────────────────────────────────────────
 const btnTextDec = document.getElementById('btn-text-decrease');
-const btnTextInc = document.getElementById('btn-text-increase');
-const textSizeIndicator = document.getElementById('text-size-indicator');
-let currentFontSizePx = 20;
-
-function updateTextSizeIndicator() {
-  if (textSizeIndicator) {
-    textSizeIndicator.textContent = currentFontSizePx + 'px';
+  const btnTextInc = document.getElementById('btn-text-increase');
+  const textSizeIndicator = document.getElementById('text-size-indicator');
+  
+  // Load saved PC font size or default to 22
+  let currentFontSizePx = parseInt(localStorage.getItem('pc_font_size'), 10) || 22;
+  editor.style.fontSize = currentFontSizePx + 'px';
+  
+  function updateTextSizeIndicator() {
+    if (textSizeIndicator) {
+      textSizeIndicator.textContent = currentFontSizePx + 'px';
+    }
   }
-}
-
-if (btnTextDec && btnTextInc) {
-  btnTextDec.addEventListener('click', () => {
-    currentFontSizePx = Math.max(14, currentFontSizePx - 2);
-    editor.style.fontSize = `${currentFontSizePx}px`;
-
-    updateTextSizeIndicator();
-  });
-  btnTextInc.addEventListener('click', () => {
-    currentFontSizePx = Math.min(48, currentFontSizePx + 2);
-    editor.style.fontSize = `${currentFontSizePx}px`;
-
-    updateTextSizeIndicator();
-  });
-}
+  // Initialize indicator on load
+  updateTextSizeIndicator();
+  
+  if (btnTextDec && btnTextInc) {
+    btnTextDec.addEventListener('click', () => {
+      currentFontSizePx = Math.max(14, currentFontSizePx - 2);
+      editor.style.fontSize = `${currentFontSizePx}px`;
+      localStorage.setItem('pc_font_size', currentFontSizePx);
+      updateTextSizeIndicator();
+    });
+    btnTextInc.addEventListener('click', () => {
+      currentFontSizePx = Math.min(48, currentFontSizePx + 2);
+      editor.style.fontSize = `${currentFontSizePx}px`;
+      localStorage.setItem('pc_font_size', currentFontSizePx);
+      updateTextSizeIndicator();
+    });
+  }
 
 // ── Tutorial modal ────────────────────────────────────────────────────
 const tutorialModal = document.getElementById('tutorial-modal');
 const btnTutorial   = document.getElementById('btn-tutorial');
 const btnModalClose = document.getElementById('btn-modal-close');
 
-const aboutModal = document.getElementById('about-modal');
-const btnAbout   = document.getElementById('btn-about');
-const btnAboutClose = document.getElementById('btn-about-close');
+const settingsModal = document.getElementById('settings-modal');
+const btnSettings   = document.getElementById('btn-settings');
+const btnSettingsClose = document.getElementById('btn-settings-close');
 
 // ── Modal focus trap ──────────────────────────────────────────────────
 const FOCUSABLE_SEL = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -1152,21 +1271,74 @@ if (tutorialModal) {
   });
 }
 
-if (btnAbout) {
-  btnAbout.addEventListener('click', () => openModal(aboutModal));
+if (btnSettings) {
+  btnSettings.addEventListener('click', () => openModal(settingsModal));
 }
-if (btnAboutClose) {
-  btnAboutClose.addEventListener('click', () => closeModal(aboutModal));
+if (btnSettingsClose) {
+  btnSettingsClose.addEventListener('click', () => closeModal(settingsModal));
 }
-if (aboutModal) {
-  aboutModal.addEventListener('click', e => {
-    if (e.target === aboutModal) closeModal(aboutModal);
+
+  // Tab switching logic for Settings
+  
+  const fontSelector = document.getElementById('font-selector');
+  if (fontSelector) {
+    const savedFont = localStorage.getItem('choson_font');
+    if (savedFont) {
+      fontSelector.value = savedFont;
+      document.documentElement.style.setProperty('--font-korean', savedFont);
+    }
+        fontSelector.addEventListener('change', (e) => {
+      const newFont = e.target.value;
+      document.documentElement.style.setProperty('--font-korean', newFont);
+      localStorage.setItem('choson_font', newFont);
+    });
+  }
+
+  // Mobile font size slider
+  const mobileFontSlider = document.getElementById('mobile-font-slider');
+  const mobileFontVal = document.getElementById('mobile-font-val');
+  if (mobileFontSlider) {
+    const savedSize = localStorage.getItem('mobile_font_size');
+    if (savedSize) {
+      mobileFontSlider.value = savedSize;
+      document.documentElement.style.setProperty('--mobile-font-size', savedSize + 'px');
+      if (mobileFontVal) mobileFontVal.textContent = savedSize + 'px';
+    }
+    mobileFontSlider.addEventListener('input', (e) => {
+      const val = e.target.value;
+      document.documentElement.style.setProperty('--mobile-font-size', val + 'px');
+      if (mobileFontVal) mobileFontVal.textContent = val + 'px';
+      localStorage.setItem('mobile_font_size', val);
+    });
+  }
+
+  const settingsTabs = document.querySelectorAll('.settings-tab');
+  const settingsPanes = document.querySelectorAll('.settings-pane');
+  
+  settingsTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      // Remove active from all
+      settingsTabs.forEach(t => t.classList.remove('active'));
+      settingsPanes.forEach(p => p.classList.remove('active'));
+      
+      // Add active to clicked
+      tab.classList.add('active');
+      const targetId = tab.getAttribute('data-tab');
+      document.getElementById(targetId).classList.add('active');
+    });
+  });
+
+  
+
+  if (settingsModal) {
+  settingsModal.addEventListener('click', e => {
+    if (e.target === settingsModal) closeModal(settingsModal);
   });
 }
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (tutorialModal && !tutorialModal.classList.contains('hidden')) closeModal(tutorialModal);
-    if (aboutModal && !aboutModal.classList.contains('hidden')) closeModal(aboutModal);
+    if (settingsModal && !settingsModal.classList.contains('hidden')) closeModal(settingsModal);
   }
 });
 
@@ -1329,7 +1501,9 @@ editor.addEventListener('keydown', e => {
       }
       const text = getEditorText() + '\n';
       state.anchorPos = text.length;
-      editor.innerHTML = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/(김일성|김정일|김정은)/g, '<span class="honorific">$1</span>');
+      editor.innerHTML = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/(김일성|김정일|김정은)/g, '<span class="honorific">$1</span>')
+        .replace(/(김정숙)/g, '<span class="honorific-pink">$1</span>');
       setCaretPosition(editor, text.length);
     }
   }
@@ -1358,9 +1532,11 @@ function updateHighlights() {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
-  let highlighted = escaped
-    .replace(/(김일성|김정일|김정은)/g, '<span class="honorific">$1</span>')
-    .replace(/([《》〈〉])/g, '<span class="nk-font">$1</span>');
+  const isHonorificsEnabled = localStorage.getItem('setting_honorifics') !== 'false';
+  let highlighted = isHonorificsEnabled ? escaped
+      .replace(/(김정은|김일성|김정일)/g, '<span class="honorific">$1</span>')
+      .replace(/(김정숙)/g, '<span class="honorific-pink">$1</span>')
+      .replace(/([《》〈〉])/g, '<span class="kp-font">$1</span>') : escaped;
   
   if (highlighted.endsWith('\n')) {
     highlighted += '<br>';
@@ -1424,11 +1600,31 @@ init();
 
 // --- Mobile Menu Logic ---
 document.addEventListener('DOMContentLoaded', () => {
+
+  // Mobile disclaimer cycling
+  const mobileDisclaimerText = document.getElementById('mobile-disclaimer-text');
+  if (mobileDisclaimerText) {
+    const disclaimerMessages = [
+      "This project is still in development, and the recommendation system may make mistakes.",
+      "Tip: For long words, typing word by word works better."
+    ];
+    let discIndex = 0;
+    setInterval(() => {
+      mobileDisclaimerText.style.transition = 'opacity 1s ease-in-out';
+      mobileDisclaimerText.style.opacity = '0';
+      setTimeout(() => {
+          discIndex = (discIndex + 1) % disclaimerMessages.length;
+          mobileDisclaimerText.textContent = disclaimerMessages[discIndex];
+          mobileDisclaimerText.style.opacity = '1';
+        }, 1000); // wait for fade out
+    }, 8000); // swap every 8 seconds
+  }
+
   const btnMenu = document.getElementById('btn-mobile-menu');
   const menu = document.getElementById('mobile-menu');
   const btnTut = document.getElementById('btn-mobile-tutorial');
   const tutModal = document.getElementById('tutorial-modal');
-  const btnMobileAbout = document.getElementById('btn-mobile-about');
+  const btnMobileSettings = document.getElementById('btn-mobile-settings');
 
   if (btnMenu && menu) {
     btnMenu.addEventListener('click', (e) => {
@@ -1448,10 +1644,10 @@ document.addEventListener('DOMContentLoaded', () => {
       openModal(tutModal);
     });
   }
-  if (btnMobileAbout && menu && aboutModal) {
-    btnMobileAbout.addEventListener('click', () => {
+  if (btnMobileSettings && menu && settingsModal) {
+    btnMobileSettings.addEventListener('click', () => {
       menu.classList.add('hidden');
-      openModal(aboutModal);
+      openModal(settingsModal);
     });
   }
 
@@ -1473,7 +1669,7 @@ document.addEventListener('DOMContentLoaded', () => {
       e.stopPropagation();
       if (!candidateBoxEl.classList.contains('mobile-expanded')) {
         candidateBoxEl.classList.add('mobile-expanded');
-        renderCandidatePage(); // refresh to update opacity based on expanded state
+        renderCandidatePage();
       } else {
         if (state.allCandidates && state.activeCandidates && 
             state.activeCandidates.length < state.allCandidates.length) {
@@ -1495,7 +1691,63 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-// --- LocalStorage Persistence (MutationObserver) ---
+
+  // Splash Screen & Honorific Toggles
+  const btnSplash = document.getElementById('setting-splash-screen-btn');
+  const btnHonorifics = document.getElementById('setting-honorifics-btn');
+  const btnTheme = document.getElementById('setting-theme-btn');
+
+  function updateToggleBtn(btn, state) {
+    if (!btn) return;
+    btn.setAttribute('aria-checked', state ? 'true' : 'false');
+    btn.classList.toggle('on', state);
+    const textEl = btn.querySelector('.fm-text');
+    if (textEl) textEl.textContent = state ? 'ON' : 'OFF';
+  }
+
+  if (btnSplash) {
+    let state = localStorage.getItem('setting_splash_screen') !== 'false';
+    updateToggleBtn(btnSplash, state);
+    btnSplash.addEventListener('click', () => {
+      state = !state;
+      localStorage.setItem('setting_splash_screen', state);
+      updateToggleBtn(btnSplash, state);
+    });
+  }
+
+  if (btnHonorifics) {
+    let state = localStorage.getItem('setting_honorifics') !== 'false';
+    updateToggleBtn(btnHonorifics, state);
+    btnHonorifics.addEventListener('click', () => {
+      state = !state;
+      localStorage.setItem('setting_honorifics', state);
+      updateToggleBtn(btnHonorifics, state);
+      updateHighlights(); // instantly apply/remove highlights
+    });
+  }
+
+  if (btnTheme) {
+    let state = localStorage.getItem('setting_light_theme') === 'true';
+    updateToggleBtn(btnTheme, state);
+    if (state) document.documentElement.classList.add('light-theme');
+    
+    btnTheme.addEventListener('click', () => {
+      state = !state;
+      localStorage.setItem('setting_light_theme', state);
+      updateToggleBtn(btnTheme, state);
+      if (state) {
+        document.documentElement.classList.add('light-theme');
+      } else {
+        document.documentElement.classList.remove('light-theme');
+      }
+    });
+  }
+
+  // Load theme immediately at top of script to avoid flash if possible (already checking on DOM load)
+
+
+
+  // --- LocalStorage Persistence (MutationObserver) ---
 window.addEventListener('DOMContentLoaded', () => {
   const ed = document.getElementById('main-editor');
   if (!ed) return;

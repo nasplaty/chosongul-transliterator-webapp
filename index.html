@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>《새벽》 1.0 | 현대로마문자 - 조선글 건반입력체계</title>
+  <title>《새벽》 1.1 | 현대로마문자 - 조선글 건반입력체계</title>
   <meta name="description" content="A lightweight Korean predictive input engine. Type DPR Korean standard McCune-Reischauer romanisation and get instant Chosongul word suggestions." />
 
   <!-- ── Theme color ── -->
@@ -20,7 +20,7 @@
 
   <!-- ── Open Graph ── -->
   <meta property="og:type"        content="website" />
-  <meta property="og:title"       content="《새벽》 1.0 | 현대로마문자 - 조선글 건반입력체계" />
+  <meta property="og:title"       content="《새벽》 1.1 | 현대로마문자 - 조선글 건반입력체계" />
   <meta property="og:description" content="Type DPR Korean standard McCune-Reischauer romanisation and get instant Korean word suggestions in real time." />
   <meta property="og:image"       content="img/android-chrome-512x512.png" />
   <meta property="og:url"         content="https://saebyok.vercel.app/" />
@@ -29,7 +29,7 @@
 
   <!-- ── Twitter Card ── -->
   <meta name="twitter:card"        content="summary" />
-  <meta name="twitter:title"       content="《새벽》 1.0 | 현대로마문자 - 조선글 건반입력체계" />
+  <meta name="twitter:title"       content="《새벽》 1.1 | 현대로마문자 - 조선글 건반입력체계" />
   <meta name="twitter:description" content="Type DPR Korean standard McCune-Reischauer romanisation and get instant Korean word suggestions in real time." />
   <meta name="twitter:image"       content="img/android-chrome-512x512.png" />
 
@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="ime.css?v=74" />
+  <link rel="stylesheet" href="ime.css?v=81" />
 
   <!-- ── Loading overlay styles ── -->
   <style>
@@ -80,30 +80,36 @@
       letter-spacing: 0.06em;
       margin-top: -8px;
     }
-  </style>
+    html.light-theme #app-loader {
+      background: #f4f6fa;
+    }
+    html.light-theme .loader-label {
+      color: rgba(74, 85, 104, 0.7);
+    }
+</style>
 
   <!-- ── Splash Screen/Quotes Styles ── -->
   <style>
     @font-face {
       font-family: 'Long Gothic';
-      src: url('fonts/PIC-LongGothic-Medium-KP-92KSC.woff2') format('woff2'),
-           url('fonts/PIC-LongGothic-Medium-KP-92KSC.woff') format('woff');
+      src: url('fonts/PIC-LongGothic-Medium-KP-97KPS.woff2') format('woff2'),
+           url('fonts/PIC-LongGothic-Medium-KP-97KPS.woff') format('woff');
       font-weight: 500;
       font-style: normal;
       font-display: swap;
     }
     @font-face {
       font-family: 'Long Gothic';
-      src: url('fonts/PIC-LongGothic-Bold-KP-92KSC.woff2') format('woff2'),
-           url('fonts/PIC-LongGothic-Bold-KP-92KSC.woff') format('woff');
+      src: url('fonts/PIC-LongGothic-Bold-KP-97KPS.woff2') format('woff2'),
+           url('fonts/PIC-LongGothic-Bold-KP-97KPS.woff') format('woff');
       font-weight: 700;
       font-style: normal;
       font-display: swap;
     }
     @font-face {
       font-family: 'Long Gothic';
-      src: url('fonts/PIC-LongGothic-Black-KP-92KSC.woff2') format('woff2'),
-           url('fonts/PIC-LongGothic-Black-KP-92KSC.woff') format('woff');
+      src: url('fonts/PIC-LongGothic-Black-KP-97KPS.woff2') format('woff2'),
+           url('fonts/PIC-LongGothic-Black-KP-97KPS.woff') format('woff');
       font-weight: 900;
       font-style: normal;
       font-display: swap;
@@ -230,7 +236,14 @@
       }
     }
   </style>
-</head>
+
+    <script>
+      // Prevent flash of incorrect theme
+      if (localStorage.getItem('setting_light_theme') === 'true') {
+        document.documentElement.classList.add('light-theme');
+      }
+    </script>
+  </head>
 <body>
   <!-- ── Loading overlay. dismissed by JS once DB is ready ── -->
   <div id="app-loader" role="status" aria-live="polite" aria-label="Loading Saebyok">
@@ -300,12 +313,29 @@
       splashScreen.className = 'theme-' + randQuote.theme;
 
       // Observe the app loader to know when it finishes
+      const isSplashEnabled = localStorage.getItem('setting_splash_screen') !== 'false';
+      
+      if (!isSplashEnabled) {
+        splashScreen.style.display = 'none';
+      }
+
       const appLoader = document.getElementById('app-loader');
       if (appLoader) {
         const observer = new MutationObserver((mutations) => {
           for (let m of mutations) {
             if (m.attributeName === 'class' && appLoader.classList.contains('loader-hidden')) {
-              setTimeout(() => { splashScreen.classList.add('splash-hidden'); if (!localStorage.getItem('saebyok_tutorial_seen')) { setTimeout(() => { const tutBtn = document.getElementById('btn-tutorial'); if (tutBtn) tutBtn.click(); localStorage.setItem('saebyok_tutorial_seen', 'true'); }, 500); } }, 3000);
+              if (isSplashEnabled) {
+                setTimeout(() => { 
+                  splashScreen.classList.add('splash-hidden'); 
+                  if (!localStorage.getItem('saebyok_tutorial_seen')) { 
+                    setTimeout(() => { const tutBtn = document.getElementById('btn-tutorial'); if (tutBtn) tutBtn.click(); localStorage.setItem('saebyok_tutorial_seen', 'true'); }, 500); 
+                  } 
+                }, 3000);
+              } else {
+                if (!localStorage.getItem('saebyok_tutorial_seen')) { 
+                  setTimeout(() => { const tutBtn = document.getElementById('btn-tutorial'); if (tutBtn) tutBtn.click(); localStorage.setItem('saebyok_tutorial_seen', 'true'); }, 500); 
+                }
+              }
               observer.disconnect();
             }
           }
@@ -315,7 +345,6 @@
     })();
   </script>
 
-  <div class="bg-orbs" aria-hidden="true"></div>
 
   <!-- ── Navbar — hidden on load, slides in when user starts typing ── -->
   <header id="site-navbar" class="site-navbar">
@@ -335,7 +364,7 @@
         </button>
         <button class="btn-hamburger mobile-only" id="btn-mobile-menu" aria-label="Menu">☰</button>
         <div class="mobile-dropdown hidden" id="mobile-menu">
-          <div class="mobile-dropdown-item" id="mobile-db-status" style="pointer-events: none; border-bottom: 1px solid rgba(255,255,255,0.05);">
+          <div class="mobile-dropdown-item" id="mobile-db-status" style="pointer-events: none; border-bottom: 1px solid var(--panel-bg);">
             <div class="db-dot" style="background:var(--accent-3)"></div>
             DB Loading...
           </div>
@@ -345,8 +374,8 @@
           <button class="mobile-dropdown-item" id="btn-mobile-tutorial">
             How to use
           </button>
-          <button class="mobile-dropdown-item" id="btn-mobile-about">
-            About
+          <button class="mobile-dropdown-item" id="btn-mobile-settings">
+            Settings
           </button>
         </div>
       </div>
@@ -357,14 +386,16 @@
   <main class="main-content">
     <!-- Hero logo: above the editor, collapses when typing starts -->
     <div id="hero-logo" class="hero-logo">
-        <img src="img/SaebyokLogo1.png" alt="새벽" class="hero-logo-img desktop-only" />
-        <img src="img/SaebyokLogoMobile.png" alt="새벽" class="hero-logo-img mobile-only" />
+        <img src="img/SaebyokLogoPCDark.webp" alt="??" class="hero-logo-img desktop-only dark-theme-only" />
+        <img src="img/SaebyokLogoPCLight.webp" alt="??" class="hero-logo-img desktop-only light-theme-only" />
+        <img src="img/SaebyokLogoMobileDark.webp" alt="??" class="hero-logo-img mobile-only dark-theme-only" />
+        <img src="img/SaebyokLogoMobileLight.webp" alt="??" class="hero-logo-img mobile-only light-theme-only" />
       </div>
 
     <section class="editor-section" aria-label="Input editor">
       <div class="mobile-disclaimer mobile-only">
-        <p>This project is still in development, and the recommendation system may make mistakes.</p>
-      </div>
+          <p id="mobile-disclaimer-text">This project is still in development, and the recommendation system may make mistakes.</p>
+        </div>
       <div class="editor-wrapper">
 
         <!-- Candidate box — floats above the editor (desktop) / docked strip (mobile) -->
@@ -425,17 +456,17 @@
         <div class="editor-actions" style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px;">
           <div class="text-size-controls desktop-only" style="margin-right: auto; display: flex; align-items: center; gap: 4px;">
             <button id="btn-text-decrease" class="btn-text-size" title="Decrease text size" aria-label="Decrease text size">A-</button>
-            <span id="text-size-indicator" style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 4px;">20px</span>
+            <span id="text-size-indicator" style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 4px;">22px</span>
             <button id="btn-text-increase" class="btn-text-size" title="Increase text size" aria-label="Increase text size">A+</button>
           </div>
           <button id="btn-tutorial" class="btn-tutorial desktop-only" title="How to use instructions" style="margin-left: 0;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             How to use
           </button>
-          <button id="btn-about" class="btn-about desktop-only" title="About this project" style="margin-left: 0;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            About
-          </button>
+          <button id="btn-settings" class="btn-settings desktop-only" title="Settings" style="margin-left: 0;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              Settings
+            </button>
           <button id="btn-copy" class="btn-copy" title="Copy to clipboard" aria-label="Copy text" style="margin-left: 0;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
             Copy
@@ -553,41 +584,133 @@
     </div>
   </div>
 
-  <!-- ── About modal ── -->
-  <div id="about-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="About">
-    <div class="modal-content" style="max-width: 450px;">
+  <!-- Settings modal -->
+  <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="modal-content settings-modal-content" style="max-width: 600px;">
       <div class="modal-header">
-        <h2 class="modal-title">About Saebyok 1.0</h2>
-        <button id="btn-about-close" class="modal-close" aria-label="Close about">
+        <h2 class="modal-title">Settings</h2>
+        <button id="btn-settings-close" class="modal-close" aria-label="Close settings">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <div class="modal-body" style="padding-bottom: 24px;">
-          <div style="text-align: center; margin-bottom: 24px; margin-top: 10px;">
-            <img src="img/saebyoklogo2.png" alt="Saebyok Logo" style="height: 64px; opacity: 0.9;">
-          </div>
-          <p style="margin-bottom: 24px; font-size: 0.95rem; color: var(--text-primary); line-height: 1.5;">
-            <strong>새벽 1.0</strong> is a lightweight DPR Korean standard predictive input engine that translates modified version of McCune-Reischauer romanisation into Chosongul word suggestions in real time.
-          </p>
-          <div class="modal-pro-tip" style="margin-top: 10px;">
-            <div class="pro-tip-header">
-              <strong>Data Sources</strong>
-              <span class="pro-tip-line"></span>
+      <div class="modal-body settings-modal-body">
+        
+        <!-- Sidebar -->
+        <div class="settings-sidebar">
+          <button class="settings-tab active" data-tab="tab-general">General</button>
+          <button class="settings-tab" data-tab="tab-about">About</button>
+        </div>
+
+        <!-- Content -->
+        <div class="settings-content">
+          
+          <!-- General Pane -->
+          <div id="tab-general" class="settings-pane active">
+            <h3 style="margin-top:0; margin-bottom:16px; color:var(--text-primary);">General Settings</h3>
+            
+            
+
+            
+            <!-- Theme Toggle -->
+            <div style="background: var(--panel-bg); padding: 16px; border-radius: 8px; border: 1px solid var(--panel-border); margin-bottom:16px; display: flex; flex-direction: column; gap: 16px;">
+                <strong style="color:var(--text-primary);">Theme</strong>
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <span style="font-size:0.95rem; color:var(--text-secondary);">Light Mode Theme</span>
+                  <button id="setting-theme-btn" class="toggle-switch" role="switch" aria-checked="false">
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                    <span class="fm-text">OFF</span>
+                  </button>
+                </div>
             </div>
-            <p>
-              The North Korean dictionary database powering this program's predictive text relies on data extracted from the <em>Samhung Multilingual Dictionary</em> and <em>Biyak Technoscientific Dictionary</em>.
-              <br><br>
-              Massive thanks to <a href="https://digitalnk.com/blog/2020/05/08/porting-north-korean-dictionaries-with-rust/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-1); text-decoration: none; font-weight: 500;">Ben from digitalnk.com</a> for the incredible work reverse-engineering the original software, deciphering the KPS 9566 encoding, and exporting the raw database files that made this project possible.
-            </p>
+<div style="background: var(--panel-bg); padding: 16px; border-radius: 8px; border: 1px solid var(--panel-border); margin-bottom:16px;">
+              <strong style="display:block; margin-bottom:12px; color:var(--text-primary);">Chosongul Display Font</strong>
+              <select id="font-selector" class="font-select">
+                <option class="font-option" value="'Poppins', 'PwkshgNK', sans-serif">Default - Hwan Gothic (환고직체)</option>
+                <option class="font-option" value="'Poppins', 'KP-CheongPong', sans-serif">Chongbong (청봉체)</option>
+                <option class="font-option" value="'Poppins', 'KP-CheonRiMa', sans-serif">Chollima (천리마체)</option>
+                <option class="font-option" value="'Poppins', 'KP-Bukul', sans-serif">Putkul (붓글체)</option>
+                <option class="font-option" value="'Poppins', 'KP-LongGothic', sans-serif">Long Gothic (긴고딕체)</option>
+                <option class="font-option" value="'Poppins', 'KP-Myongjo', sans-serif">Myongjo (명조체)</option>
+                <option class="font-option" value="'Poppins', 'KP-TitleChong', sans-serif">Title Chong (제목청체)</option>
+              </select>
+              <p style="font-size:0.82rem; color:var(--text-secondary); margin-top:12px; line-height: 1.4;">Changes the typeface of the input box. Honorific names will automatically use the bold/black variant of the selected font.</p>
+            </div>
+            <!-- Mobile Only Font Size -->
+            <div class="mobile-only" style="background: var(--panel-bg); padding: 16px; border-radius: 8px; border: 1px solid var(--panel-border); margin-bottom:16px;">
+              <strong style="display:block; margin-bottom:12px; color:var(--text-primary);">Editor Font Size <span id="mobile-font-val" style="float:right; opacity:0.7;">16px</span></strong>
+              <input type="range" id="mobile-font-slider" min="14" max="32" step="1" value="16" style="width: 100%; accent-color: var(--accent-1);">
+            </div>
+
+              <!-- App Behavior Toggles -->
+              <div style="background: var(--panel-bg); padding: 16px; border-radius: 8px; border: 1px solid var(--panel-border); margin-bottom:16px; display: flex; flex-direction: column; gap: 16px;">
+                <strong style="color:var(--text-primary);">App Behavior</strong>
+                
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <span style="font-size:0.95rem; color:var(--text-secondary);">Show Splash Screen on startup</span>
+                  <button id="setting-splash-screen-btn" class="toggle-switch" role="switch" aria-checked="true">
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                    <span class="fm-text">ON</span>
+                  </button>
+                </div>
+                
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <span style="font-size:0.95rem; color:var(--text-secondary);">Highlight Great Leader Names</span>
+                  <button id="setting-honorifics-btn" class="toggle-switch" role="switch" aria-checked="true">
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                    <span class="fm-text">ON</span>
+                  </button>
+                </div>
+                
+
+              </div>
+
+
+
           </div>
+
+          <!-- About Pane -->
+          <div id="tab-about" class="settings-pane">
+            <div style="text-align: center; margin-bottom: 24px; margin-top: 10px;">
+              <img src="img/SaebyokLogo2.png" alt="Saebyok Logo" style="height: 64px; opacity: 0.9;">
+            </div>
+            <p style="margin-bottom: 24px; font-size: 0.95rem; color: var(--text-primary); line-height: 1.5;">
+              <strong>새벽</strong> is a predictive input engine that translates DPR Korea standard modified version of McCune-Reischauer romanisation into Chosongul word suggestions in real time.
+            </p>
+            <div class="modal-pro-tip" style="margin-top: 10px;">
+              <div class="pro-tip-header">
+                <strong>Data Sources</strong>
+                <span class="pro-tip-line"></span>
+              </div>
+              <p>
+                The Korean dictionary database powering this program's predictive text relies on data extracted from the <em>Samhung Multilingual Dictionary</em> and <em>Biyak Technoscientific Dictionary</em>.
+                <br><br>
+                Massive thanks to <a href="https://digitalnk.com/blog/2020/05/08/porting-north-korean-dictionaries-with-rust/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-1); text-decoration: none; font-weight: 500;">Ben from digitalnk.com</a> for the incredible work reverse-engineering the original software, deciphering the KPS 9566 encoding, and exporting the raw database files that made this project possible.
+              </p>
+            </div>
+          </div>
+          
         </div>
       </div>
     </div>
   </div>
+  </div>
 
-    <script src="ime.js?v=76" defer></script>
+    <script src="ime.js?v=78" defer></script>
 
   <!-- ── No-JS fallback ── -->
+  
+  <!-- Clear Confirmation Modal -->
+  <div id="clear-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Clear Confirmation">
+    <div class="modal-content" style="max-width: 400px; padding: 24px; text-align: center;">
+      <h3 style="margin-top: 0; color: var(--text-primary); font-size: 1.2rem;">Clear Editor?</h3>
+      <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 24px; line-height: 1.5;">Are you sure you want to delete all text? This action cannot be undone.</p>
+      <div style="display: flex; gap: 12px; justify-content: center;">
+        <button id="btn-clear-cancel" style="padding: 10px 20px; border-radius: 6px; background: var(--panel-border); color: var(--text-primary); border: 1px solid var(--panel-border-strong); cursor: pointer; font-weight: 500; transition: background 0.2s;">Cancel</button>
+        <button id="btn-clear-confirm" style="padding: 10px 20px; border-radius: 6px; background: #cc0000; color: #fff; border: none; cursor: pointer; font-weight: 500; transition: background 0.2s; ">Delete</button>
+      </div>
+    </div>
+  </div>
+
   <noscript>
     <style>
       #app-loader { display: none !important; }
@@ -607,7 +730,7 @@
       <img src="img/saebyoklogo2.png" alt="새벽" />
       <h2>JavaScript Required</h2>
       <p>
-        새벽 1.0 requires JavaScript to run the predictive input engine and load the dictionary.
+        새벽 1.1 requires JavaScript to run the predictive input engine and load the dictionary.
         Please enable JavaScript in your browser settings and reload the page.
       </p>
     </div>
