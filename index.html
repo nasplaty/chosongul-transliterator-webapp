@@ -32,6 +32,7 @@
     })();
   </script>
   <link rel="preload" href="data/dict.txt" as="fetch" crossorigin />
+  <link rel="preload" href="news.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="app.css" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
@@ -111,6 +112,8 @@
       <footer class="foot">
         <span id="db-status" class="db-status" role="status"><i></i><span>Loading dictionary</span></span>
         <span class="counts"></span>
+        <!-- Filled from news.json, which a scheduled job keeps fresh (.github/scripts/news.mjs) -->
+        <p id="news" class="news" lang="ko"><a id="news-list" target="_blank" rel="noopener noreferrer"><span></span></a><a id="news-item" target="_blank" rel="noopener noreferrer"><span></span> <small></small></a></p>
         <p class="note">This project is still in development, and the recommendation system may make mistakes.</p>
       </footer>
 

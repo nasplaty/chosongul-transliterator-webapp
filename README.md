@@ -12,6 +12,7 @@ Saebyok is a client-side, predictive web-based text editor that allows users to 
 - **Loanwords** (called Foreign mode before 2.1; **hidden for now**, the code is all still there: remove `hidden` from `#btn-loan` and from its line in How to use, both in `index.html`): type a word from another language as it is spelled, `computer` → 콤퓨터, with a spelled-by-sound fallback.
 - **Romanize:** turns Chosongul back into Latin letters, in DPRK or McCune–Reischauer style. The leaders' names keep their official spelling (`Kim Jong Un`) and stand out as they do in the text.
 - **Documents, My words, undo/redo.** Open `.txt` files (or drop them on the page) and save as `.txt`.
+- **Newest headline** on the start screen, linking to its source (see below).
 - **Works offline** after the first visit, and installs as an app.
 
 ## Version number
@@ -24,6 +25,17 @@ Change it near the top of `index.html`:
 
 The small logo, start screen, page title and About text all follow. Then change the `name` line in `manifest.json`, which is what the installed app is called.
 
+## The headline on the start screen
+
+`news.json` holds the newest 경애하는 김정은동지의 혁명활동소식 headline: title, date and links. Visitors load only that small file from our own site, never the news sites.
+
+`.github/workflows/news.yml` runs `.github/scripts/news.mjs` on GitHub four times a day. It reads KCNA's list, or VOK's front page if KCNA doesn't answer, and commits `news.json` when there is something newer. That commit makes Vercel publish the site again. If neither site answers, the last headline stays.
+
+- It only runs once these files are on the `main` branch. To run it by hand: Actions → News line → Run workflow.
+- To put VOK first, swap the two entries in `SOURCES` in `news.mjs`.
+- To remove the line, delete `news.json` and the workflow.
+- GitHub pauses scheduled jobs after 60 days without activity in the repository, and sends an email first.
+
 ## Files
 
 | File | What it does |
@@ -31,6 +43,7 @@ The small logo, start screen, page title and About text all follow. Then change 
 | `engine.js` | Suggestions, conjugation, romanization. No page code, so it also runs in Node. |
 | `app.js`, `app.css`, `index.html` | The interface |
 | `sw.js` | Offline support |
+| `news.json` | The newest headline, written by `.github/scripts/news.mjs` |
 | `data/dict.txt`, `data/gloss.txt` | Dictionary and meanings, built by the scripts below |
 
 `db.json` belonged to the previous engine and is no longer loaded.
@@ -42,6 +55,8 @@ The scripts live in `tools/`, next to this folder.
 ```
 node tools/serve.js                                      preview at http://127.0.0.1:8765
 node tools/typing-tests.js                               typing accuracy tests
+node tools/news-tests.mjs                                headline helper tests
+node web/.github/scripts/news.mjs                        fetch the newest headline now
 python tools/e2e.py                                      browser tests (preview must be running)
 python tools/extract.py && node tools/build-dict.js      rebuild the dictionary
 ```

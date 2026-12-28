@@ -6,7 +6,7 @@
 const CACHE = 'saebyok-1';
 const SHELL = ['./', 'app.css', 'engine.js', 'app.js', 'manifest.json', 'img/brush.webp', 'img/favicon-32x32.png', 'img/android-chrome-192x192.png',
   'fonts/PIC-HwanGothic-Light-KP-97KPS.woff2', 'fonts/PIC-HwanGothic-Black-KP-97KPS.woff2'];
-const DATA = ['data/dict.txt', 'data/gloss.txt'];
+const DATA = ['data/dict.txt', 'data/gloss.txt', 'news.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(async c => { await c.addAll(SHELL); await Promise.all(DATA.map(u => c.add(u).catch(() => {}))); }).then(() => self.skipWaiting()));

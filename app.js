@@ -387,6 +387,10 @@
   const pressed = e => !latin.contains(e.target) && !editor.contains(e.target) && !(e.target === page && e.offsetX > page.clientWidth);
   sheet.addEventListener('mousedown', e => { if (!phone.matches && pressed(e)) { e.preventDefault(); editor.focus({ preventScroll: true }); setCaret(getText().length); } });
   sheet.addEventListener('click', e => { if (phone.matches && pressed(e)) { editor.focus({ preventScroll: true }); setCaret(getText().length); } });
+  // On the start screen that includes the strip at the bottom, around the headline. Its links open without taking the cursor away
+  const strip = document.querySelector('.foot'), onStrip = e => rootClass.contains('start') && !e.target.closest('a');
+  strip.addEventListener('mousedown', e => { if (!phone.matches && rootClass.contains('start')) { e.preventDefault(); if (onStrip(e)) editor.focus({ preventScroll: true }); } });
+  strip.addEventListener('click', e => { if (phone.matches && onStrip(e)) editor.focus({ preventScroll: true }); });
   addEventListener('resize', place);
 
   // Pressing a suggestion or tool must not take focus (or the phone keyboard) away
@@ -672,7 +676,7 @@
 
   for (const [id, key, def, after] of [
     ['set-gloss', 'setting_gloss', true], ['set-space', 'setting_space', false], ['set-learn', 'setting_learn', true],
-    ['set-splash', 'setting_splash_screen', true], ['set-honorifics', 'setting_honorifics', true, () => { editor.innerHTML = toHtml(getText()); title.set(doc.title); drawDocs(); drawLatin(); }],
+    ['set-splash', 'setting_splash_screen', true], ['set-honorifics', 'setting_honorifics', true, () => { editor.innerHTML = toHtml(getText()); title.set(doc.title); drawDocs(); drawLatin(); drawNews(); }],
   ]) { const el = $(id); if (localStorage.getItem(key) === null) store.set(key, String(def)); el.checked = on(key); el.onchange = () => { store.set(key, String(el.checked)); after?.(); }; }
 
   let memTimer;
@@ -697,6 +701,24 @@
 
   // ── Start ──────────────────────────────────────────────────────────
   function status(cls, text) { const s = $('db-status'); s.className = 'db-status ' + cls; s.lastElementChild.textContent = text; }
+  /** The newest headline, under the start screen. It comes from our own news.json, so a slow news site never slows us down. */
+  let headline = null;
+  function drawNews() {
+    if (!headline) return;
+    const { title: text, date, url, list: all } = headline, item = $('news-item');
+    $('news-list').firstElementChild.innerHTML = named('경애하는 김정은동지의 혁명활동소식');
+    item.firstElementChild.innerHTML = named(text);
+    item.lastElementChild.textContent = `[${date.replace(/-/g, '.')}.]`;
+    item.href = url; $('news-list').href = all;
+    item.title = $('news-list').title = `Opens ${new URL(url).host} in a new tab`;
+    $('news').classList.add('on');
+  }
+  async function loadNews() {
+    const n = await fetch('news.json').then(r => (r.ok ? r.json() : null)).catch(() => null), ours = /^http:\/\/(kcna\.kp|www\.vok\.rep\.kp)\//;
+    if (!n || typeof n.title !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(n.date) || !ours.test(n.url) || !ours.test(n.list)) return;
+    headline = n; drawNews();
+  }
+
   async function load(url, progress) {
     const r = await fetch(url);
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -728,6 +750,7 @@
   drawWords();
   requestAnimationFrame(() => requestAnimationFrame(() => rootClass.add('live'))); // no motion on the first paint
   start();
+  loadNews();
 
   const firstVisit = () => { if (store.get('saebyok_tutorial_seen', '') !== 'true') { store.set('saebyok_tutorial_seen', 'true'); $('tutorial-modal').showModal(); } };
   if ($('splash-quote-screen')?.hidden === false) addEventListener('splash-done', firstVisit, { once: true }); else firstVisit();
