@@ -647,7 +647,7 @@
     latin.hidden = !v;
     rootClass.toggle('latin-on', v);
     $('btn-reverse').setAttribute('aria-pressed', v);
-    $('copy-label').textContent = v ? 'Copy Latin' : 'Copy'; $('btn-copy').setAttribute('aria-label', v ? 'Copy Latin' : 'Copy');
+    $('btn-copy').setAttribute('aria-label', v ? 'Copy Latin' : 'Copy'); // the button itself always says Copy
     setStart(!v && !getText());
     drawLatin();
   }
