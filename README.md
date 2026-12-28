@@ -29,13 +29,13 @@ The small logo, start screen, page title and About text all follow. Then change 
 
 `news.json` holds the newest 경애하는 김정은동지의 혁명활동소식 headline: title, date and links. Visitors load only that small file from our own site, never the news sites.
 
-On the start screen it sits above the disclaimer in the page's own colours. While writing it is a strip above the toolbar in KCNA's colours (`.desk > .news` in `app.css`: background `#fceded`, line under it `#fde4e4`, heading `#d90014`, title `#444`). On phones it hides while you type. It has no animation, and the open sidebar never covers it, because it carries the leader's name.
+On the start screen it sits at the top in the page's own colours, and is always there. While writing it is a strip above the toolbar in KCNA's colours (`.news` in `app.css`: background `#fceded`, line under it `#fde4e4`, heading `#d90014`, title `#444`). It carries the leader's name, so there is no button to close it, it has no animation, and the open sidebar never covers it. While writing it behaves like the top of the page: scrolling down takes it out of view, and scrolling all the way up brings it back (`slide()` in `app.js`). Only a person's own scrolling does that, never the app itself.
 
 `.github/workflows/news.yml` runs `.github/scripts/news.mjs` on GitHub four times a day. It reads KCNA's list, or VOK's front page if KCNA doesn't answer, and commits `news.json` when there is something newer. That commit makes Vercel publish the site again. If neither site answers, the last headline stays.
 
 - It only runs once these files are on the `main` branch. To run it by hand: Actions → News line → Run workflow.
 - To put VOK first, swap the two entries in `SOURCES` in `news.mjs`.
-- To remove the line, delete `news.json` and the workflow.
+- The heading is part of `index.html` and links to KCNA's list. Without `news.json` it stands alone, without a title.
 - GitHub pauses scheduled jobs after 60 days without activity in the repository, and sends an email first.
 
 ## Files

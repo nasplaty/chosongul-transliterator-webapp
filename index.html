@@ -64,6 +64,8 @@
     <div id="scrim" class="scrim" hidden></div>
 
     <main class="desk">
+      <!-- The heading is always here; the title comes from news.json, which a scheduled job keeps fresh (.github/scripts/news.mjs). It carries the leader's name: no close button, and nothing may cover it -->
+      <p id="news" class="news" lang="ko"><a id="news-list" href="http://kcna.kp/kp/article/list/b0721b9f23054ddc7fe56c2811a12715" target="_blank" rel="noopener noreferrer"><span>경애하는 <span class="name">김정은</span>동지의 혁명활동소식</span></a><a id="news-item" target="_blank" rel="noopener noreferrer"><span></span> <small></small></a></p>
       <header class="bar">
         <button id="btn-shelf" class="icon-btn phone" aria-label="Open documents and settings"><svg><use href="#i-menu"/></svg></button>
         <span class="brand phone"><img src="img/brush.webp" alt="새벽" width="600" height="305" /><b class="version"></b></span>
@@ -112,8 +114,6 @@
       <footer class="foot">
         <span id="db-status" class="db-status" role="status"><i></i><span>Loading dictionary</span></span>
         <span class="counts"></span>
-        <!-- Filled from news.json, which a scheduled job keeps fresh (.github/scripts/news.mjs) -->
-        <p id="news" class="news" lang="ko"><a id="news-list" target="_blank" rel="noopener noreferrer"><span></span></a><a id="news-item" target="_blank" rel="noopener noreferrer"><span></span> <small></small></a></p>
         <p class="note">This project is still in development, and the recommendation system may make mistakes.</p>
       </footer>
 

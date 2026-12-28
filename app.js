@@ -116,29 +116,24 @@
   /** The start screen: the logo with the cursor under it. Writing opens up the page. */
   const rootClass = document.documentElement.classList;
   let headline = null; // {title, date, url, list, source}
+  const strip = $('news'), calm = matchMedia('(prefers-reduced-motion: reduce)'), tops = new Map();
+  let away = 0, goal = 0, way = 0, glide = 0, resting = 0; // how far the headline has scrolled out of view, see slide()
   function setStart(v) {
     v = v && latin.hidden;
     if (rootClass.contains('start') === v) return;
     rootClass.toggle('start', v);
-    placeNews();
+    slide(0, true);
     if (!v) shelf(false);
     const until = performance.now() + 320; // keep the suggestions at the cursor while the page opens
     (function follow() { place(); if (performance.now() < until) requestAnimationFrame(follow); })();
   }
-  /** The headline sits above the disclaimer on the start screen, and above the toolbar while writing */
-  function placeNews() {
-    const home = rootClass.contains('start') ? document.querySelector('.foot') : document.querySelector('.desk');
-    if ($('news').parentNode !== home) home.prepend($('news'));
-  }
-  /** The open sidebar must not cover the headline, because it carries the leader's name. The shade stops at it, and so does a sidebar that would reach it */
+  /** The open sidebar must not cover the headline, because it carries the leader's name. The shade starts below it, and so does a sidebar that would reach it */
   function clearNews() {
-    const n = $('news'), side = $('shelf'), root = document.documentElement.style;
-    for (const v of ['--clear-top', '--clear-bottom']) root.removeProperty(v);
-    if (!side.classList.contains('open') || !headline || !n.checkVisibility({ visibilityProperty: true })) return;
-    rootClass.toggle('reaches', Math.min(...[...n.children].map(a => a.getBoundingClientRect().left)) < side.offsetWidth + 8);
-    const box = n.getBoundingClientRect();
-    if (rootClass.contains('start')) root.setProperty('--clear-bottom', Math.ceil(innerHeight - box.top + 8) + 'px');
-    else root.setProperty('--clear-top', Math.ceil(box.bottom) + 'px');
+    const n = $('news'), side = $('shelf'), box = n.getBoundingClientRect();
+    document.documentElement.style.removeProperty('--clear-top');
+    if (!side.classList.contains('open') || box.bottom < 1) return;
+    rootClass.toggle('reaches', Math.min(...[...n.children].filter(a => a.offsetWidth).map(a => a.getBoundingClientRect().left)) < side.offsetWidth + 8);
+    document.documentElement.style.setProperty('--clear-top', Math.ceil(box.bottom) + 'px');
   }
   function changed(text) {
     if (text) setStart(false);
@@ -405,12 +400,68 @@
   sheet.addEventListener('mousedown', e => { if (!phone.matches && pressed(e)) { e.preventDefault(); editor.focus({ preventScroll: true }); setCaret(getText().length); } });
   sheet.addEventListener('click', e => { if (phone.matches && pressed(e)) { editor.focus({ preventScroll: true }); setCaret(getText().length); } });
   // On the start screen that includes the space around the headline and the disclaimer. Pressing a headline never takes the cursor away
-  for (const strip of [$('news'), document.querySelector('.foot')]) {
+  for (const el of [strip, document.querySelector('.foot')]) {
     const writes = e => rootClass.contains('start') && !e.target.closest('a');
-    strip.addEventListener('mousedown', e => { if (phone.matches || !(writes(e) || strip === $('news'))) return; e.preventDefault(); if (writes(e)) editor.focus({ preventScroll: true }); });
-    strip.addEventListener('click', e => { if (phone.matches && writes(e)) editor.focus({ preventScroll: true }); });
+    el.addEventListener('mousedown', e => { if (phone.matches || !(writes(e) || el === strip)) return; e.preventDefault(); if (writes(e)) editor.focus({ preventScroll: true }); });
+    el.addEventListener('click', e => { if (phone.matches && writes(e)) editor.focus({ preventScroll: true }); });
   }
-  addEventListener('resize', () => { place(); clearNews(); });
+  addEventListener('resize', () => { place(); if (goal) slide(strip.offsetHeight, true); clearNews(); });
+
+  // ── The headline scrolls away ──────────────────────────────────────
+  // While writing it is like the top of the page: scrolling down, on it or on the text, takes it out of view first, and scrolling
+  // all the way up brings it back. There is no button to close it, and on the start screen it stays where it is.
+  const desk = document.querySelector('.desk'), latinText = $('latin-text');
+  const scroller = t => ((phone.matches ? !latin.hidden : latinText.contains(t)) ? latinText : page);
+  function put(v) {
+    away = v; desk.style.setProperty('--away', v + 'px');
+    for (const a of [page, latinText]) tops.set(a, a.scrollTop); // the text got more or less room: that isn't someone scrolling
+    place(); clearNews();
+  }
+  /** Scroll it to `to` pixels out of view: at once under a finger, or as smoothly as a page scrolls for a mouse wheel */
+  function slide(to, now) {
+    to = Math.max(0, Math.min(strip.offsetHeight, to));
+    way = Math.sign(to - goal) || way; goal = to;
+    cancelAnimationFrame(glide);
+    if (now || calm.matches) return put(goal);
+    const from = away, began = performance.now();
+    (function step(t) { const k = Math.min(1, Math.max(0, (t - began) / 130)); put(from + (goal - from) * k * (2 - k)); if (k < 1) glide = requestAnimationFrame(step); })(began);
+  }
+  /** It never stops half way, because that would cut through the name */
+  function finish(wait) {
+    clearTimeout(resting);
+    resting = setTimeout(() => { if (goal > 0 && goal < strip.offsetHeight) slide(way > 0 ? strip.offsetHeight : 0); }, wait);
+  }
+  const still = t => rootClass.contains('start') || !!t.closest?.('.cand, .tools, .size-pop');
+  desk.addEventListener('wheel', e => {
+    if (still(e.target) || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const a = scroller(e.target), by = e.deltaMode === 1 ? e.deltaY * 20 : e.deltaMode === 2 ? e.deltaY * a.clientHeight : e.deltaY;
+    if (by > 0 ? goal >= strip.offsetHeight : goal <= 0 || a.scrollTop > 0) return; // the text's turn
+    e.preventDefault(); slide(goal + by); finish(140);
+  }, { passive: false });
+  let finger = null;
+  desk.addEventListener('touchstart', e => { finger = e.touches.length === 1 && !still(e.target) ? e.touches[0].clientY : null; clearTimeout(resting); }, { passive: true });
+  desk.addEventListener('touchmove', e => {
+    if (finger === null) return;
+    const y = e.touches[0].clientY, by = finger - y; finger = y;
+    if (by > 0 || scroller(e.target).scrollTop <= 0) slide(goal + by, true);
+  }, { passive: true });
+  for (const t of ['touchend', 'touchcancel']) desk.addEventListener(t, () => finish(0));
+  // Any other way of scrolling: the scroll bar or the keys. Only a person's own scrolling takes it away, never the app following the cursor
+  let byHand = 0, upKey = 0;
+  desk.addEventListener('keydown', e => {
+    byHand = /^(PageDown|ArrowDown|End)$/.test(e.key) ? performance.now() + 600 : 0;
+    upKey = /^(PageUp|ArrowUp|Home)$/.test(e.key) ? performance.now() + 600 : 0;
+    if (goal > 0 && scroller(e.target).scrollTop <= 0 && (e.key === 'PageUp' || (e.key === 'Home' && e.ctrlKey))) slide(0); // already at the top
+  }, true);
+  for (const a of [page, latinText]) a.addEventListener('pointerdown', e => { byHand = e.pointerType === 'mouse' && e.target === a && e.offsetX > a.clientWidth ? Infinity : 0; });
+  addEventListener('pointerup', () => { byHand = 0; });
+  for (const a of [page, latinText]) a.addEventListener('scroll', () => {
+    const was = tops.get(a) || 0, at = a.scrollTop; tops.set(a, at);
+    if (still(a)) return;
+    if (at > was && goal < strip.offsetHeight && performance.now() < byHand) { slide(goal + at - was, true); finish(140); }
+    else if (at < was && goal > 0 && (at <= 0 || (at < 30 && performance.now() < upKey))) { a.scrollTop = 0; slide(0); } // keys stop at the first line, just short of the top
+  }, { passive: true });
+  strip.addEventListener('focusin', () => { if (goal) slide(0, true); }); // reached with the Tab key
 
   // Pressing a suggestion or tool must not take focus (or the phone keyboard) away
   for (const el of [box, $('tools'), $('more-menu')]) el.addEventListener('mousedown', e => e.preventDefault());
@@ -456,7 +507,7 @@
     saved = [d.text.length, d.text.length];
     title.set(d.title);
     setStart(!d.text && !(phone.matches && document.activeElement === editor));
-    page.scrollTop = 0;
+    page.scrollTop = 0; slide(0, true);
     drawCounts(d.text); drawLatin(d.text); drawTools(); drawDocs();
     store.set('saebyok_open', d.id);
     if (!phone.matches) { editor.focus({ preventScroll: true }); setCaret(d.text.length); }
@@ -732,7 +783,7 @@
     item.href = url; $('news-list').href = all;
     $('news-list').title = `Opens ${new URL(url).host} in a new tab`;
     item.title = text + '\n' + $('news-list').title; // the line is cut short on narrow windows
-    placeNews(); $('news').classList.add('on'); clearNews();
+    $('news').classList.add('on'); clearNews();
   }
   function setNews(n) {
     const ours = /^http:\/\/(kcna\.kp|www\.vok\.rep\.kp)\//;
