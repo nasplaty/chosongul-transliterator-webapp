@@ -69,8 +69,8 @@
         <button id="btn-latin-back" class="text-btn phone" aria-label="Back to your text"><svg><use href="#i-back"/></svg></button>
         <span id="latin-title" class="phone">Romanized</span>
         <div id="doc-title" class="doc-title desk-only" contenteditable="true" role="textbox" aria-label="Document title" data-hint="Untitled" spellcheck="false"></div>
-        <!-- Off is normal Korean typing. Not on the start screen, unless it was left on. -->
-        <button id="btn-loan" class="text-btn loan-btn" role="switch" aria-checked="false" title="For words from other languages. Type them as they’re spelled: computer → 콤퓨터"><i></i>Loanwords</button>
+        <!-- Loanwords is hidden until it is easier to use. Everything behind it still works: to bring it back, remove `hidden` here and from its line in How to use. -->
+        <button id="btn-loan" hidden class="text-btn loan-btn" role="switch" aria-checked="false" title="For words from other languages. Type them as they’re spelled: computer → 콤퓨터"><i></i>Loanwords</button>
         <div class="bar-actions">
           <span class="size desk-only">
             <button id="btn-size" class="text-btn" aria-expanded="false" aria-controls="size-pop" title="Text size"><i class="aa" aria-hidden="true">A<b>A</b></i><span>Text size</span></button>
@@ -163,7 +163,7 @@
         <li>Accents are optional: <b>choson</b> and <b>chosŏn</b> both give 조선. Use <b>k’ t’ p’ ch’</b> for ㅋ ㅌ ㅍ ㅊ.</li>
         <li>Verb endings and particles work in one go: <b>kongbuhayossumnida</b> gives 공부하였습니다.</li>
         <li>Type <b>"</b> for 《 》.</li>
-        <li>Turn on <b>Loanwords</b> at the top for words Korean took from other languages, and for foreign names. Type them as they’re spelled: <b>computer</b> gives 콤퓨터.</li>
+        <li hidden>Turn on <b>Loanwords</b> at the top for words Korean took from other languages, and for foreign names. Type them as they’re spelled: <b>computer</b> gives 콤퓨터.</li>
         <li><b>Romanize</b> (<b>A아</b> on phones) turns Chosongul back into Latin letters. You can paste text in too.</li>
         <li>Open a <b>.txt</b> file from the documents list, or drop it on the page.</li>
         <li>Words you pick move up the list next time. This stays on your device.</li>

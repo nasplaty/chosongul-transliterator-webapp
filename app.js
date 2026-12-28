@@ -627,7 +627,7 @@
   function applyTheme() {
     const t = themeNow(), real = t === 'auto' ? (systemLight.matches ? 'light' : 'dark') : t;
     document.documentElement.dataset.theme = real;
-    document.querySelector('meta[name=theme-color]').content = real === 'light' ? '#e3ebf7' : '#0c0e20';
+    document.querySelector('meta[name=theme-color]').content = real === 'light' ? '#cbddf5' : '#0c0e20';
     for (const b of $('theme-pick').children) b.setAttribute('aria-checked', b.dataset.themeSet === t);
   }
   $('theme-pick').onclick = e => { const t = e.target.dataset.themeSet; if (t) { store.set('setting_theme', t); applyTheme(); } };
