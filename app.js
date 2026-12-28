@@ -119,6 +119,7 @@
     v = v && latin.hidden;
     if (rootClass.contains('start') === v) return;
     rootClass.toggle('start', v);
+    if (!v) shelf(false);
     const until = performance.now() + 320; // keep the suggestions at the cursor while the page opens
     (function follow() { place(); if (performance.now() < until) requestAnimationFrame(follow); })();
   }
@@ -470,7 +471,13 @@
   $('t-rename').onclick = () => { menu(false); rename.set(doc.title); $('rename-input').dataset.hint = nameOf(doc); $('rename-modal').showModal(); $('rename-input').focus(); getSelection().collapse(...pointAt(80, $('rename-input'))); };
   $('rename-form').addEventListener('submit', e => { e.preventDefault(); doc.title = rename.get(); title.set(doc.title); saveNow(); $('rename-modal').close(); toast('Renamed'); });
 
-  function shelf(v) { $('shelf').classList.toggle('open', v); $('scrim').hidden = !v; if (v) { editor.blur(); hide(); if (phone.matches) $('btn-shelf-close').focus(); } }
+  function shelf(v) {
+    const was = $('shelf').classList.contains('open');
+    if (v === was) return;
+    $('shelf').classList.toggle('open', v); $('scrim').hidden = !v;
+    if (v) { editor.blur(); hide(); $('btn-shelf-close').focus(); }
+    else if (!phone.matches) editor.focus({ preventScroll: true });
+  }
   $('btn-shelf').onclick = () => shelf(true);
   $('btn-shelf-close').onclick = $('scrim').onclick = () => shelf(false);
   addEventListener('keydown', e => { if (e.key === 'Escape' && $('shelf').classList.contains('open')) shelf(false); });

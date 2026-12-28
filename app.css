@@ -70,7 +70,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 ::selection { background: var(--gold); color: var(--on-gold); }
 @media (min-width: 821px) { .phone { display: none !important; } }
 
-.ridges { position: fixed; inset: auto 0 0; width: 100%; height: min(38vh, 400px); stroke: none; pointer-events: none; }
+.ridges { position: fixed; inset: auto 0 0; width: 100%; height: min(38vh, 400px); overflow: visible; stroke: none; pointer-events: none; } /* visible: wide screens would cut the peak off */
 .r1 { fill: var(--r1); } .r2 { fill: var(--r2); } .r3 { fill: var(--r3); } .r4 { fill: var(--r4); }
 
 /* ── Frame ── */
@@ -139,9 +139,22 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .start .hero { flex-grow: 1; visibility: visible; opacity: 1; padding-bottom: 30px; }
 .start .paper { flex: 0 0 96px; }
 .start .writing { overflow: hidden; }
-.start .editor { padding-left: max(0px, calc(50% - var(--hint) * var(--hint-half))); }
-.start .page::after { flex-grow: .72; }
+.start .editor { padding-left: max(0px, calc(min(100%, 1120px) / 2 - var(--hint) * var(--hint-half))); }
+.start .page::after { flex-grow: .34; }
 .start :is(.bar-actions, .size) { visibility: hidden; }
+/* PC: the documents slide in once there is something written. Until then they wait behind the menu button. */
+@media (min-width: 821px) {
+  .ridges { transform: scaleY(.64); transform-origin: bottom; } /* keeps the peak below the hint */
+  .shelf { position: relative; width: 264px; }
+  .start .app { grid-template-columns: 0 minmax(0, 1fr); }
+  .start .shelf { translate: -100% 0; visibility: hidden; }
+  .start .shelf.open { z-index: 40; translate: 0 0; visibility: visible; background: var(--panel); box-shadow: var(--shadow); }
+  .start :is(#btn-shelf, #btn-shelf-close).phone { display: flex !important; }
+  .start #btn-shelf { margin: 0 -4px 0 -10px; }
+  .scrim { position: fixed; inset: 0; z-index: 35; background: rgb(6 7 20 / .55); }
+  .live .app { transition: grid-template-columns .26s ease-out; }
+  .live .shelf { transition: translate .26s ease-out, visibility .26s; }
+}
 .live .hero { transition: flex-grow .26s ease-out, opacity .14s; }
 .live .paper { transition: flex .26s ease-out; }
 .live .editor { transition: padding-left .26s ease-out; }
