@@ -34,7 +34,7 @@
   <link rel="preload" href="data/dict.txt" as="fetch" crossorigin />
   <link rel="stylesheet" href="app.css" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
 </head>
 <body>
   <!-- Daybreak over the ridges: the page's one picture -->
@@ -70,11 +70,17 @@
         <span class="brand phone"><img src="img/brush.webp" alt="새벽" width="600" height="305" /><b class="version"></b></span>
         <button id="btn-latin-back" class="text-btn phone"><svg><use href="#i-left"/></svg>Back</button>
         <div class="modes" role="radiogroup" aria-label="Typing mode">
-          <button id="mode-kp" role="radio" aria-checked="true" title="DPRK standard romanization">조선글</button>
-          <button id="mode-foreign" role="radio" aria-checked="false" title="Foreign words and loanwords">Foreign</button>
+          <button id="mode-kp" role="radio" aria-checked="true" title="Type how a Korean word sounds: choson → 조선">Korean</button>
+          <button id="mode-foreign" role="radio" aria-checked="false" title="Type a word from another language as it’s spelled: computer → 콤퓨터">Loanwords</button>
         </div>
         <div id="doc-title" class="doc-title desk-only" contenteditable="true" role="textbox" aria-label="Document title" data-hint="Untitled" spellcheck="false"></div>
         <div class="bar-actions">
+          <span class="size desk-only">
+            <button id="btn-size" class="text-btn" aria-expanded="false" aria-controls="size-pop" title="Text size"><i class="aa" aria-hidden="true">A<b>A</b></i><span>Text size</span></button>
+            <span id="size-pop" class="size-pop" role="group" aria-label="Text size" hidden>
+              <button data-step="-2" aria-label="Smaller text">A</button><input type="range" class="size-in" min="14" max="48" aria-label="Text size" /><button data-step="2" aria-label="Larger text">A</button><output class="size-out"></output>
+            </span>
+          </span>
           <button id="btn-reverse" class="text-btn desk-only" aria-pressed="false" title="Show this text in Latin letters"><svg><use href="#i-latin"/></svg><span>Romanize</span></button>
           <button id="btn-export" class="text-btn desk-only" title="Save as a .txt file"><svg><use href="#i-down"/></svg><span>Save .txt</span></button>
           <button id="btn-clear" class="text-btn desk-only" title="Clear the text"><svg><use href="#i-trash"/></svg><span>Clear</span></button>
@@ -108,9 +114,7 @@
       <footer class="foot">
         <span id="db-status" class="db-status" role="status"><i></i><span>Loading dictionary</span></span>
         <span class="counts"></span>
-        <span class="size desk-only">
-          <button id="btn-text-decrease" aria-label="Smaller text">A−</button><output id="text-size-indicator">26</output><button id="btn-text-increase" aria-label="Larger text">A+</button>
-        </span>
+        <p class="note">This project is still in development, and the recommendation system may make mistakes.</p>
       </footer>
 
       <!-- Phone: tools sit where the suggestions appear, so nothing jumps -->
@@ -122,6 +126,7 @@
         <button id="t-more" aria-label="More" aria-expanded="false"><svg><use href="#i-more"/></svg></button>
       </div>
       <div id="more-menu" class="menu phone" hidden>
+        <div class="menu-size" role="group" aria-label="Text size"><button data-step="-2" aria-label="Smaller text">A</button><span>Text size <output class="size-out"></output></span><button data-step="2" aria-label="Larger text">A</button></div>
         <button id="t-rename"><svg><use href="#i-pen"/></svg>Rename</button>
         <button id="t-export"><svg><use href="#i-down"/></svg>Save as .txt</button>
         <button id="t-clear"><svg><use href="#i-trash"/></svg>Clear text</button>
@@ -154,14 +159,14 @@
         <li>Swipe the strip above the keyboard to see more words, then tap one.</li>
         <li>Tap the arrow at its right edge to see every word with its meaning.</li>
         <li>Your documents, words and settings are behind the menu at the top left.</li>
-        <li>Rename, save or clear the text from the ⋯ button.</li>
+        <li>Change the text size, rename, save or clear from the ⋯ button.</li>
       </ul>
       <h3>Good to know</h3>
       <ul class="tips">
         <li>Accents are optional: <b>choson</b> and <b>chosŏn</b> both give 조선. Use <b>k’ t’ p’ ch’</b> for ㅋ ㅌ ㅍ ㅊ.</li>
         <li>Verb endings and particles work in one go: <b>kongbuhayossumnida</b> gives 공부하였습니다.</li>
         <li>Type <b>"</b> for 《 》.</li>
-        <li>Switch to <b>Foreign</b> for loanwords: <b>computer</b> gives 콤퓨터.</li>
+        <li>Switch to <b>Loanwords</b> for words Korean took from other languages, and for foreign names. Type them as they’re spelled: <b>computer</b> gives 콤퓨터.</li>
         <li><b>Romanize</b> turns Chosongul back into Latin letters. You can paste text in too.</li>
         <li>Open a <b>.txt</b> file from the documents list, or drop it on the page.</li>
         <li>Words you pick move up the list next time. This stays on your device.</li>
@@ -212,8 +217,8 @@
           <option value="'Poppins', 'KP-Myongjo', sans-serif">Myongjo (명조체)</option>
           <option value="'Poppins', 'KP-TitleChong', sans-serif">Title Chong (제목청체)</option>
         </select></label>
+      <label class="row"><span>Text size</span><span class="range"><input type="range" class="size-in" min="14" max="48" /><output class="size-out"></output></span></label>
       <p class="font-demo" id="font-demo">새벽하늘에 별이 빛난다</p>
-      <label class="row"><span>Text size</span><span class="range"><input type="range" id="size-slider" min="14" max="48" step="1" /><output id="size-val"></output></span></label>
 
       <h3>Typing</h3>
       <label class="row"><span>Show meanings beside words</span><input type="checkbox" class="switch" id="set-gloss" /></label>

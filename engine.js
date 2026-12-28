@@ -206,8 +206,27 @@
     }
     return letters(out, style);
   }
-  function romanize(text, { style = 'kp', marks = true } = {}) {
-    const out = text.replace(/[가-힣]+/g, w => romanizeRun(w, style));
+  // The leaders' names keep their official spelling as three words: 김정은동지의 → Kim Jong Un tongjiŭi, 김일성은 → Kim Il Sung-ŭn
+  const NAMES = { 김일성: 'Kim Il Sung', 김정일: 'Kim Jong Il', 김정은: 'Kim Jong Un', 김정숙: 'Kim Jong Suk' };
+  const isParticle = s => /^이[시신]/.test(s) || Object.keys(PARTICLES).some(p => s === p || (s.startsWith(p) && s.slice(p.length) in PARTICLES));
+  function romanizeNamed(w, style) {
+    let out = '';
+    w.split(/(김일성|김정일|김정은|김정숙)/).forEach((s, i, all) => {
+      if (!s) return;
+      const gap = out && ' ';
+      if (i % 2) out += gap + NAMES[s];
+      else if (i && isParticle(s)) {
+        // The particle sounds as it does after the name, but the name itself stays whole
+        const k = parts(all[i - 1][2])[2], [c, v] = parts(s[0]), j = junction(k, c, v === 20)[0];
+        const first = c === 11 ? '' : j.startsWith(REP[k]) ? j.slice(REP[k].length) : FIRST[c];
+        out += '-' + letters(first, style) + romanizeRun(s, style).slice(letters(FIRST[c], style).length);
+      } else out += gap + romanizeRun(s, style);
+    });
+    return out;
+  }
+  /** `names` writes the leaders' names in their official spelling. */
+  function romanize(text, { style = 'kp', marks = true, names = false } = {}) {
+    const out = text.replace(/[가-힣]+/g, w => (names ? romanizeNamed : romanizeRun)(w, style));
     return marks ? out : out.replace(/ŏ/g, 'o').replace(/ŭ/g, 'u');
   }
   const keyOf = w => fold(romanizeRun(w));

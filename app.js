@@ -32,7 +32,7 @@
     btn.onclick = () => { t.hidden = true; run(); };
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, action ? 6000 : 2200);
+    toastTimer = setTimeout(() => { t.hidden = true; }, action ? 6000 : Math.max(2200, msg.length * 75));
   }
 
   // ── Editor text and cursor ─────────────────────────────────────────
@@ -558,7 +558,8 @@
   function drawLatin(t = getText()) {
     if (latin.hidden) return;
     for (const b of $('latin-style').children) b.setAttribute('aria-checked', b.dataset.latin === latinStyle);
-    $('latin-text').textContent = romanize(t, { style: latinStyle, marks: $('latin-marks').checked });
+    const h = esc(romanize(t, { style: latinStyle, marks: $('latin-marks').checked, names: true }));
+    $('latin-text').innerHTML = on('setting_honorifics') ? h.replace(/\bKim (Il Sung|Jong Il|Jong Un)\b/g, '<span class="honorific">$&</span>').replace(/\bKim Jong Suk\b/g, '<span class="honorific-pink">$&</span>') : h;
   }
   $('latin-style').onclick = e => { const v = e.target.dataset.latin; if (v) { latinStyle = v; store.set('latin_style', v); drawLatin(); } };
   $('latin-marks').onchange = e => { store.set('latin_marks', String(e.target.checked)); drawLatin(); };
@@ -579,6 +580,9 @@
   // ── Typing mode ────────────────────────────────────────────────────
   function setMode(f) {
     foreign = f;
+    rootClass.toggle('loan', f); // changes the hint on an empty page
+    const seen = +store.get('loan_tip', 0);
+    if (f && getText() && seen < 3) { store.set('loan_tip', String(seen + 1)); toast('Type the word as it’s spelled: computer → 콤퓨터'); }
     $('mode-kp').setAttribute('aria-checked', !f); $('mode-foreign').setAttribute('aria-checked', f);
     if (!phone.matches || document.activeElement === editor) editor.focus();
     refresh();
@@ -641,20 +645,31 @@
   function applySize(v) {
     const s = Math.max(14, Math.min(48, +v || +store.get(sizeKey(), phone.matches ? 22 : 26)));
     if (v) store.set(sizeKey(), String(s));
+    const at = page.scrollTop / page.scrollHeight; // stay at the same part of a long text
     root.setProperty('--text-size', s + 'px');
-    $('size-slider').value = s; $('size-val').textContent = $('text-size-indicator').textContent = s;
+    page.scrollTop = at * page.scrollHeight;
+    for (const el of document.querySelectorAll('.size-in')) el.value = s;
+    for (const el of document.querySelectorAll('.size-out')) el.textContent = s;
+    for (const el of document.querySelectorAll('[data-step]')) el.disabled = +el.dataset.step < 0 ? s <= 14 : s >= 48;
     place();
     return s;
   }
-  $('size-slider').oninput = e => applySize(e.target.value);
-  $('btn-text-decrease').onclick = () => applySize(applySize() - 2);
-  $('btn-text-increase').onclick = () => applySize(applySize() + 2);
-  phone.addEventListener('change', () => { applySize(); shelf(false); menu(false); hide(); });
+  for (const el of document.querySelectorAll('.size-in')) el.oninput = () => applySize(el.value);
+  for (const el of document.querySelectorAll('[data-step]')) { el.onmousedown = e => e.preventDefault(); el.onclick = () => applySize(applySize() + +el.dataset.step); }
+  function sizePop(v) {
+    if ($('size-pop').hidden === !v) return;
+    $('size-pop').hidden = !v; $('btn-size').setAttribute('aria-expanded', v);
+    if (v) hide();
+  }
+  $('btn-size').onclick = () => sizePop($('size-pop').hidden);
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.size')) sizePop(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('size-pop').hidden) { sizePop(false); editor.focus({ preventScroll: true }); } });
+  phone.addEventListener('change', () => { applySize(); shelf(false); menu(false); sizePop(false); hide(); });
   applySize();
 
   for (const [id, key, def, after] of [
     ['set-gloss', 'setting_gloss', true], ['set-space', 'setting_space', false], ['set-learn', 'setting_learn', true],
-    ['set-splash', 'setting_splash_screen', true], ['set-honorifics', 'setting_honorifics', true, () => { editor.innerHTML = toHtml(getText()); title.set(doc.title); drawDocs(); }],
+    ['set-splash', 'setting_splash_screen', true], ['set-honorifics', 'setting_honorifics', true, () => { editor.innerHTML = toHtml(getText()); title.set(doc.title); drawDocs(); drawLatin(); }],
   ]) { const el = $(id); if (localStorage.getItem(key) === null) store.set(key, String(def)); el.checked = on(key); el.onchange = () => { store.set(key, String(el.checked)); after?.(); }; }
 
   let memTimer;
