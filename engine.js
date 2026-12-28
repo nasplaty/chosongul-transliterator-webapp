@@ -224,9 +224,14 @@
     });
     return out;
   }
-  /** `names` writes the leaders' names in their official spelling. */
-  function romanize(text, { style = 'kp', marks = true, names = false } = {}) {
-    const out = text.replace(/[가-힣]+/g, w => (names ? romanizeNamed : romanizeRun)(w, style));
+  // What stands before a lone 의 that belongs to the word in front of it: 《로동신문》의, KPA의, but not 《의》
+  const ATTACHED = /[^\s《〈「『(\["'“‘][》〉」』)\]"'”’]*$/u;
+  /** `names` writes the leaders' names in their official spelling; `said` writes 의 at the back of a word as it is said, "e". */
+  function romanize(text, { style = 'kp', marks = true, names = false, said = false } = {}) {
+    const out = text.replace(/[가-힣]+/g, (w, at) => {
+      if (said && w.endsWith('의') && (w.length > 1 || ATTACHED.test(text.slice(Math.max(0, at - 4), at)))) w = w.slice(0, -1) + '에';
+      return (names ? romanizeNamed : romanizeRun)(w, style);
+    });
     return marks ? out : out.replace(/ŏ/g, 'o').replace(/ŭ/g, 'u');
   }
   const keyOf = w => fold(romanizeRun(w));

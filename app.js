@@ -635,7 +635,7 @@
   function drawLatin(t = getText()) {
     if (latin.hidden) return;
     for (const b of $('latin-style').children) b.setAttribute('aria-checked', b.dataset.latin === latinStyle);
-    const h = esc(romanize(t, { style: latinStyle, marks: $('latin-marks').checked, names: true }));
+    const h = esc(romanize(t, { style: latinStyle, marks: $('latin-marks').checked, names: true, said: true }));
     $('latin-text').innerHTML = on('setting_honorifics') ? h.replace(/\bKim (Il Sung|Jong Il|Jong Un)\b/g, '<span class="honorific">$&</span>').replace(/\bKim Jong Suk\b/g, '<span class="honorific-pink">$&</span>') : h;
   }
   $('latin-style').onclick = e => { const v = e.target.dataset.latin; if (v) { latinStyle = v; store.set('latin_style', v); drawLatin(); } };
