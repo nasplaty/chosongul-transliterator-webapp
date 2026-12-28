@@ -17,6 +17,8 @@
 @font-face { font-family: 'PwkshgNK'; src: url('fonts/PIC-HwanGothic-Black-KP-97KPS.woff2') format('woff2'); font-weight: 700; font-display: swap; unicode-range: U+AC00-D7A3, U+1100-11FF, U+3130-318F, U+3008-300B; }
 @font-face { font-family: 'Long Gothic'; src: url('fonts/PIC-LongGothic-Bold-KP-97KPS.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 @font-face { font-family: 'Long Gothic'; src: url('fonts/PIC-LongGothic-Black-KP-97KPS.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+/* Only the letter 아 of Chollima Bold (1 KB), for the Romanize icon, so the whole font isn't loaded for it */
+@font-face { font-family: 'KP-IconA'; src: url(data:font/woff;base64,d09GRgABAAAAAAQQABAAAAAAA+QABAAAAAAAAAAAAAAAAAAAAAAAAAAAAABHREVGAAADnAAAABMAAAAUAA8AAkdQT1MAAAOwAAAAEAAAABAAGQAMR1NVQgAAA8AAAAAaAAAAGmiMboBPUy8yAAADBAAAAEcAAABWMmK23mNtYXAAAANMAAAAKgAAADQADMWXZ2FzcAAAA5QAAAAIAAAACP//AANnbHlmAAABbAAAAP4AAAEKlVIz+GhlYWQAAAKcAAAANgAAADblN0o7aGhlYQAAAuQAAAAgAAAAJAbiAmRobXR4AAAC1AAAAA4AAAAOB9UGkmxvY2EAAAKMAAAADgAAAA4A3QCFbWF4cAAAAmwAAAAdAAAAIAA2AchuYW1lAAADeAAAAAYAAAAGAAYAAHBvc3QAAAOAAAAAEwAAACD/YwAUdmhlYQAAA+wAAAAiAAAAJASZEq52bXR4AAAD3AAAAA4AAAAOBb8A0HicY2BiZGPwZPrFZMvAzMDOwKAqqCioqiioyMjG+OWfHeOEfwWeQAaPEeOE//8Zcv7PYb7M7CakxsDKwCDAxsDEwPD/P9MxuCgzWJSFgYGBkekvowjzZcZLIDFGY1Flpr/XrjFe2geSAamvZnaDyAgqMx3bupXZ7U8Y0LSc/2eZopk1GEQYNIFyIuxsykrqaup6jKYm5mbGRuJi4mLsJupqykrsbLKMYiKiIuJixkbmdoxM0QqGy8ss9QVZmRUMl1VbGfCyLWbntzcV4mdk43N04mNiZqx6EFhjaZQun+v/wanG0jjdcMlKfk9txUADQUmuebK+vnwxDACOhjzlAAB4nGNgZGBgYGN0YZBiaGDgZQDxEICDgRkAFZgBAAAAAAAAABUAIAArADgARQCFAAAAAQAAAAEAAB0DNGdfDzz1AAsEAAAAAAC2GOp0AAAAAMylHFH/Vf8JBAUDcAAAAAgAAgAAAAAAAAQAAQYAbALGAv0CxgBsAAB4nGNgZGBgzv3PySDBwvI/9H8oCysDUAQFMAIAbUQETXicY2Bk0mCcwMDKwLCRkYPtlACHgZyCAAMYGDMCCSZGNgYGRhAACTEyIIC3s7MCg8NRl6MuzFz/JRj0mXMZvsOUAABSagkjAHicY2BgYGJgYGAGYhEgyQimWRgUgDQLEAL5R13+/4eQVnvB8gwAY8QHZQAAAAAAAAAGAAB4nGNgZgCD/wkMIgxYAAAiqQF3AAAAAAH//wACeJxjYGRgYOBhgABGCAQAAOsAEgAAAQAAAAoADAAOAAAAAAAAAAEAAAAKABYAGAABaGFuaQAIAAAAAAAAAAAAAARkAPb/7f/tAWH/7QALAAB4nGNgFGBgYv0byiDBkvKfk+ELcwEDAwMjAzJgBABslARcAAA=) format('woff'); font-weight: 700; unicode-range: U+C544; }
 
 /* ── Colour: night before dawn, and the morning after ── */
 :root {
@@ -201,7 +203,7 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--gold); }
 /* Text size: a small panel under its button, so the text itself is the preview */
 .size { position: relative; }
 /* Letter icons, one style: aA for text size, A아 for Romanize */
-.aa { font: 600 12px/20px var(--font-ui); white-space: nowrap; } .aa .ko { margin-left: .11em; font: 700 .778em/1 'PwkshgNK', var(--font-ui); } /* 아 in Hwan Gothic: this size gives it the A's height and weight */ .aa b { font-size: 17px; font-weight: 600; }
+.aa { font: 600 12px/20px var(--font-ui); white-space: nowrap; } .aa .ko { position: relative; top: -.098em; margin-left: .12em; font: 700 .538em/1 'KP-IconA', 'PwkshgNK', sans-serif; } /* as tall as the small A in aA */ .aa b { font-size: 17px; font-weight: 600; }
 .size .text-btn[aria-expanded='true'] { background: var(--veil-2); }
 .size-pop { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; display: flex; align-items: center; gap: 6px; padding: 8px 14px 8px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
 .size-pop input { width: 170px; }
