@@ -6,7 +6,7 @@ Saebyok is a client-side, predictive web-based text editor that allows users to 
 ## Features
 
 - **Phonetic typing:** Latin letters become Chosongul as you type. Accents are optional (`choson` or `chosŏn`), and `k' t' p' ch'` give ㅋ ㅌ ㅍ ㅊ.
-- **Verb endings and particles:** `kongbuhayossumnida` → 공부하였습니다, `hakkyoeso` → 학교에서.
+- **Verb endings and particles:** `kongbuhayossumnida` → 공부하였습니다, `hakkyoeso` → 학교에서. The particle 의 is said "e", so a final `e` offers both 의 and 에 (`chosone` → 조선의, 조선에), the one real texts use more with that word first.
 - **Meanings:** short English glosses and hanja help tell homophones apart.
 - **Learning:** words you pick move up next time. Everything stays in the browser.
 - **Loanwords** (called Foreign mode before 2.1; **hidden for now**, the code is all still there: remove `hidden` from `#btn-loan` and from its line in How to use, both in `index.html`): type a word from another language as it is spelled, `computer` → 콤퓨터, with a spelled-by-sound fallback.

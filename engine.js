@@ -374,6 +374,21 @@
     const k = fold(romanizeRun(p));
     particleKeys.set(k, [...(particleKeys.get(k) || []), p]);
   }
+  /** Whether a particle can follow a word: 은 after a consonant, 는 after a vowel … */
+  function follows(p, word) {
+    const [when] = PARTICLES[p], k = lastOf(word)[2];
+    return !((when === 1 && !k) || (when === 2 && k) || (p[0] === '으' && k === 8));
+  }
+  // The particle 의 is said "e", so it overlaps with 에: "chosone" is 조선의 or 조선에.
+  // SAID_E is how far 의 starts behind, as 에 is the one actually spelled "e".
+  const SAID_E = 1;
+  const asUi = q => q.slice(0, -1) + 'ui';
+  /** Particles a spelling can stand for, with how badly each one fits. */
+  function particlesFor(raw, key = fold(raw)) {
+    const out = (particleKeys.get(key) || []).map(p => [p, matchCost(p, raw)]);
+    if (raw.endsWith('e')) for (const p of particleKeys.get(fold(asUi(raw))) || []) if (p.endsWith('의')) out.push([p, matchCost(p, asUi(raw)) + 0.2]);
+    return out;
+  }
 
   // ── Loanwords ──────────────────────────────────────────────────────
   const FL_ON = { b: 7, d: 3, g: 0, h: 18, j: 12, c: 14, k: 15, l: 5, r: 5, m: 6, n: 2, p: 17, f: 17, s: 9, S: 9, t: 16, v: 7, z: 12, N: 11, '': 11 };
@@ -425,6 +440,8 @@
 
   // ── The engine ─────────────────────────────────────────────────────
   const LEVEL = 65; // 'A'
+  const plain = s => s.replace(/ŏ/g, 'o').replace(/ŭ/g, 'u');
+  const LEADERS = [...new Set(Object.values(TITLES))];
   const weightOf = ch => (ch.charCodeAt(0) - LEVEL) / 2.6;
   const levelOf = f => {
     const g = f > 1500 ? 1500 + Math.log(f / 1500) * 400 : f; // subject labels would otherwise swamp real text
@@ -536,6 +553,16 @@
       return [...best.values()];
     }
 
+    /** How much likelier 의 is than 에 after a word, going by real texts: 조선의 but 새벽에. */
+    leansUi(word) {
+      if (LEADERS.some(name => word.endsWith(name))) return 1;
+      for (let i = 0; i < word.length && (i === 0 || word.length - i >= 2); i++) {
+        const ui = this.has(word.slice(i) + '의'), e = this.has(word.slice(i) + '에');
+        if (ui || e) return Math.max(-1.5, Math.min(1.5, (ui ? ui[1] : 0) - (e ? e[1] : 0) - SAID_E));
+      }
+      return -0.5;
+    }
+
     /** Split longer input into dictionary words, verb forms and particles. */
     segment(q, keep = 4) {
       const n = q.length;
@@ -551,7 +578,9 @@
         if (!at[i].length) continue;
         for (let j = Math.min(n, i + 18); j > i; j--) {
           if (i === 0 && j === n) continue;
-          const raw = q.slice(i, j);
+          const raw = q.slice(i, j), title = TITLES[plain(raw)];
+          // The leaders' names come first here too: 김일성동지, never 기밀성동지
+          if (title) for (const p of at[i]) push(j, { word: p.word + title, score: p.score + 6, parts: p.parts + 1, tail: title });
           const tries = [raw];
           if (/^[nmrl]/.test(q.slice(j))) {
             if (raw.endsWith('ng')) tries.push(raw.slice(0, -2) + 'k');
@@ -570,8 +599,7 @@
               const own = Math.min(f, 5.5) * 0.7 - (w.length === 1 ? 2.2 : 0) - (c + bend) * EXACT;
               for (const p of at[i]) push(j, { word: p.word + w, score: p.score + own - (p.parts ? 3 : 0), parts: p.parts + 1, tail: w });
             }
-            if (i > 0) for (const pt of particleKeys.get(key) || []) {
-              const c = matchCost(pt, r);
+            if (i > 0) for (const [pt, c] of particlesFor(r, key)) {
               if (c > 1.2) continue;
               const [when, wt] = PARTICLES[pt];
               for (const p of at[i]) {
@@ -645,6 +673,10 @@
         }
       };
       direct(q, 0);
+      if (q.endsWith('e') && !foreign) for (const [w, f] of this.lookup(fold(asUi(q)))) {
+        const c = w.length > 1 && w.endsWith('의') ? matchCost(w, asUi(q)) : Infinity;
+        if (c !== Infinity) add({ word: w, score: f - SAID_E - c * EXACT, kind: 'word' });
+      }
       // 좋아 typed letter by letter, 같이 typed "kathi", and old English "u" for ŏ (Chosun)
       if (/[aeiouŏŭ]h[aeiouŏŭ]/.test(q)) direct(q.replace(/([aeiouŏŭ])h([aeiouŏŭ])/, '$1$2'), 0.5);
       if (/[^k]th?i|di/.test(q)) direct(q.replace(/thi|ti/g, 'chi').replace(/di/g, 'ji'), 0.4);
@@ -658,18 +690,25 @@
         for (const s of this.segment(q)) add(solid && s.parts >= 2 ? { ...s, score: s.score - (s.parts - 1) * 2.5 } : s);
       }
 
+      // Every 에 that is offered brings its 의 along, next to it
+      if (q.endsWith('e') && !foreign) for (const x of [...all.values()]) if (x.word.length > 1 && x.word.endsWith('에')) {
+        const stem = x.word.slice(0, -1), y = all.get(stem + '의');
+        all.set(stem + '의', { ...x, ...y, word: stem + '의', score: x.score + this.leansUi(stem) });
+      }
+
       // Typed straight after a word: 조선 + "un" is most likely the particle 은
-      if (attached && prev && !foreign) for (const p of particleKeys.get(fold(q)) || []) {
-        const [when] = PARTICLES[p], k = lastOf(prev)[2], c = matchCost(p, q);
-        if ((when === 1 && !k) || (when === 2 && k) || (p[0] === '으' && k === 8) || c === Infinity) continue;
+      if (attached && prev && !foreign) for (const [p, c] of particlesFor(q)) {
+        if (c === Infinity || !follows(p, prev)) continue;
         add({ word: p, score: 7.5 - c * EXACT, kind: 'word' });
       }
+      if (q === 'e' && !foreign && all.has('에')) { all.delete('의'); add({ word: '의', score: all.get('에').score + (prev ? this.leansUi(prev) : -SAID_E), kind: 'word' }); }
 
       const known = all.size;
       if (!foreign) for (const [w, s] of this.complete(q, 4)) if (!all.has(w)) add({ word: w, score: s - 1.6, kind: 'more' });
 
       for (const x of all.values()) {
-        const mine = this.memory.picks[fold(q)]?.[x.word];
+        // 의 or 에 depends on the word before, so a habit counts only after that same word (below)
+        const mine = !(q === 'e' && /^[의에]$/.test(x.word)) && this.memory.picks[fold(q)]?.[x.word];
         if (mine) { x.score += 2.2 + Math.log2(mine + 1) * 0.7; if (x.kind === 'more') { x.kind = 'form'; x.score += 3; } }
         const pair = prev && this.memory.pairs[prev]?.[x.word];
         if (pair) x.score += 1.2 + Math.log2(pair + 1) * 0.6;
@@ -678,7 +717,7 @@
       // Completions never push aside something that already matches in full
       if (known) { const lead = out.findIndex(x => x.kind !== 'more'); if (lead > 0) out.unshift(...out.splice(lead, 1)); }
 
-      const top = TITLES[q.replace(/ŏ/g, 'o').replace(/ŭ/g, 'u')];
+      const top = TITLES[plain(q)];
       if (top) { out = out.filter(x => x.word !== top); out.unshift({ word: top, score: 99, kind: 'title' }); }
 
       if (foreign) {
