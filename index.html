@@ -37,13 +37,11 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
 </head>
 <body>
-  <!-- Daybreak over the ridges: the page's one picture -->
-  <svg class="ridges" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <path class="r1" d="M0 250 C90 236 150 214 232 206 C300 199 330 176 402 168 C452 162 480 128 540 112 C566 105 590 74 622 62 L650 56 C668 66 690 60 712 70 C742 82 770 66 802 74 C826 80 846 60 872 66 C906 78 930 108 978 124 C1040 146 1080 170 1150 176 C1230 184 1290 214 1372 212 C1450 212 1530 236 1600 240 V420 H0Z"/>
-    <path class="r2" d="M0 300 C80 292 128 254 206 250 C276 246 318 286 392 280 C462 274 500 226 574 218 C640 212 684 258 756 262 C830 266 876 222 950 214 C1030 206 1070 250 1146 262 C1226 274 1276 238 1356 236 C1440 234 1520 276 1600 270 V420 H0Z"/>
-    <path class="r3" d="M0 344 C120 352 190 306 300 308 C410 310 470 356 590 352 C700 348 760 310 880 312 C1010 316 1070 360 1190 354 C1320 348 1400 308 1600 326 V420 H0Z"/>
-    <path class="r4" d="M0 392 C200 366 340 392 560 386 C800 380 960 362 1180 382 C1340 394 1480 376 1600 380 V420 H0Z"/>
-  </svg>
+  <!-- Mt. Paektu at daybreak: the page's one picture -->
+  <div class="ridges" aria-hidden="true">
+    <svg class="paektu" viewBox="0 0 1366 100"><linearGradient id="snow" gradientUnits="userSpaceOnUse" x2="0" y2="100"><stop offset=".15" stop-color="var(--r1)"/><stop offset="1" stop-color="var(--r1-foot)"/></linearGradient><path class="r1" fill="url(#snow)" d="M-60 100L-60 98C21.6 96.4 98.4 90.4 180 82C263.3 73.5 341.7 44.5 425 28C452.2 29.2 477.8 32 505 32C536.3 32 565.7 16 597 9C623.5 14.8 648.5 28 675 28C697.8 28 719.2 21.1 742 18C782.1 26 819.9 35.9 860 44C909.3 54 955.7 71 1005 71C1027.8 71 1049.2 66.8 1072 65C1125.7 73.3 1176.3 89.3 1230 92C1298 95.5 1362 97.4 1430 98L1430 100V140H-60z"/></svg>
+    <svg viewBox="0 0 1366 108" preserveAspectRatio="none"><path class="r2" d="M0 9C230 0 420 2 690 11S1130 20 1366 7V108H0z"/><path class="r3" d="M0 48C200 53 430 55 700 47S1160 32 1366 41V140H0z"/></svg>
+  </div>
 
   <div class="app">
     <!-- Documents -->
