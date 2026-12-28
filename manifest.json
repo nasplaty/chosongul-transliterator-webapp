@@ -1,7 +1,7 @@
 {
   "name": "Saebyok 2.1 - 《새벽》 | 현대로마문자 - 조선글 건반입력체계",
   "short_name": "Saebyok 2.1",
-  "description": "A lightweight Korean predictive input engine. Type DPR Korean standard McCune-Reischauer romanisation and get instant Chosongul word suggestions.",
+  "description": "Saebyok (새벽) is a free online keyboard for Korean in the DPR Korea standard. Type in Latin letters and get instant Chosongul suggestions, even offline.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0c0e20",

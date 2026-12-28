@@ -18,7 +18,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  // ── Hangul arithmetic ──────────────────────────────────────────────
+  // ── Chosongul arithmetic ─────────────────────────────────────────────
   const BASE = 0xac00;
   const isSyl = ch => ch >= '가' && ch <= '힣';
   const parts = ch => {
