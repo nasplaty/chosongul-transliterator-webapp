@@ -121,7 +121,7 @@
         <button id="t-undo" aria-label="Undo"><svg><use href="#i-undo"/></svg></button>
         <button id="t-redo" aria-label="Redo"><svg><use href="#i-redo"/></svg></button>
         <button id="t-quote" aria-label="Insert quotation marks">《》</button>
-        <button id="t-reverse" class="to-latin" aria-label="Romanize">아<svg><use href="#i-to"/></svg><b>A</b></button>
+        <button id="t-reverse" aria-label="Romanize"><svg><use href="#i-latin"/></svg></button>
         <button id="t-more" aria-label="More" aria-expanded="false"><svg><use href="#i-more"/></svg></button>
       </div>
       <div id="more-menu" class="menu phone" hidden>
@@ -166,7 +166,7 @@
         <li>Verb endings and particles work in one go: <b>kongbuhayossumnida</b> gives 공부하였습니다.</li>
         <li>Type <b>"</b> for 《 》.</li>
         <li>Turn on <b>Loanwords</b> at the top for words Korean took from other languages, and for foreign names. Type them as they’re spelled: <b>computer</b> gives 콤퓨터.</li>
-        <li><b>Romanize</b> (<b>아→A</b> on phones) turns Chosongul back into Latin letters. You can paste text in too.</li>
+        <li><b>Romanize</b> (<b>A아</b> on phones) turns Chosongul back into Latin letters. You can paste text in too.</li>
         <li>Open a <b>.txt</b> file from the documents list, or drop it on the page.</li>
         <li>Words you pick move up the list next time. This stays on your device.</li>
       </ul>
@@ -292,7 +292,8 @@
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.8v.1"/></symbol>
-    <symbol id="i-latin" viewBox="0 0 24 24"><path d="M3 18L8 6l5 12M4.8 14h6.4M16 8h5M18.500 8v10"/></symbol>
+    <!-- A with a smaller 아, drawn so both have the same stroke -->
+    <symbol id="i-latin" viewBox="0 0 29 24"><path d="M2 19.500l6-15 6 15M4.300 14h7.400M24.800 7.800v11.700M24.800 13.700h2.700"/><circle cx="19" cy="13.700" r="3"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/></symbol>
     <symbol id="i-up-file" viewBox="0 0 24 24"><path d="M13 3H6v18h12V8zM13 3v5h5M12 18v-6M9.500 14l2.500-2.500 2.500 2.500"/></symbol>
     <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
@@ -303,7 +304,6 @@
     <symbol id="i-redo" viewBox="0 0 24 24"><path d="M16 5l4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M11 5.500l-6.500 6.500 6.500 6.500"/></symbol>
-    <symbol id="i-to" viewBox="0 0 16 16"><path d="M2 8h11M9.500 4.500L13 8l-3.500 3.500"/></symbol>
     <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.500 6l-6 6 6 6"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></symbol>
   </defs></svg>
