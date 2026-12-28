@@ -73,16 +73,16 @@
           <button id="mode-kp" role="radio" aria-checked="true" title="DPRK standard romanization">조선글</button>
           <button id="mode-foreign" role="radio" aria-checked="false" title="Foreign words and loanwords">Foreign</button>
         </div>
-        <input id="doc-title" class="doc-title desk-only" aria-label="Document title" placeholder="Untitled" maxlength="80" spellcheck="false" autocomplete="off" />
+        <div id="doc-title" class="doc-title desk-only" contenteditable="true" role="textbox" aria-label="Document title" data-hint="Untitled" spellcheck="false"></div>
         <div class="bar-actions">
           <button id="btn-reverse" class="text-btn desk-only" aria-pressed="false" title="Show this text in Latin letters"><svg><use href="#i-latin"/></svg><span>Romanize</span></button>
           <button id="btn-export" class="text-btn desk-only" title="Save as a .txt file"><svg><use href="#i-down"/></svg><span>Save .txt</span></button>
           <button id="btn-clear" class="text-btn desk-only" title="Clear the text"><svg><use href="#i-trash"/></svg><span>Clear</span></button>
-          <button id="btn-copy" class="text-btn main"><svg><use href="#i-copy"/></svg><span id="copy-label">Copy</span></button>
+          <button id="btn-copy" class="text-btn main" aria-label="Copy"><svg><use href="#i-copy"/></svg><span id="copy-label">Copy</span></button>
         </div>
       </header>
 
-      <!-- Starts as a logo over one writing box. The box grows into the page once you write. -->
+      <!-- All of this is writable. It starts as the logo with a blinking cursor under it. -->
       <div class="page">
         <section id="welcome" class="hero" aria-label="새벽">
           <img src="img/brush.webp" alt="새벽" width="600" height="305" />
@@ -173,7 +173,7 @@
   <dialog id="rename-modal" aria-labelledby="h-ren">
     <div class="dlg-head"><h2 id="h-ren">Rename document</h2><button class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
     <form id="rename-form" class="dlg-body word-form">
-      <label>Title<input id="rename-input" maxlength="80" autocomplete="off" /></label>
+      <div id="rename-input" class="field" contenteditable="true" role="textbox" aria-label="Document title" spellcheck="false"></div>
       <button class="text-btn main" type="submit">Save title</button>
     </form>
   </dialog>

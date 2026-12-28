@@ -26,7 +26,7 @@
   let toastTimer;
   function toast(msg, action, run) {
     const t = $('toast'), [text, btn] = t.children;
-    text.textContent = msg;
+    text.innerHTML = named(msg);
     btn.hidden = !action;
     btn.textContent = action || '';
     btn.onclick = () => { t.hidden = true; run(); };
@@ -43,6 +43,28 @@
     if (on('setting_honorifics')) h = h.replace(/김정은|김일성|김정일/g, '<span class="honorific">$&</span>').replace(/김정숙/g, '<span class="honorific-pink">$&</span>');
     return text.endsWith('\n') ? h + '<br>' : h;
   }
+  /** Titles are plain text apart from the leaders' names, which are bolder and a little larger. */
+  function named(text) { const h = esc(text); return on('setting_honorifics') ? h.replace(/김정은|김일성|김정일|김정숙/g, '<span class="name">$&</span>') : h; }
+  function titleField(el, onType, onEnter) {
+    const paint = text => {
+      const h = named(text);
+      if (el.innerHTML === h) return;
+      const s = getSelection(), here = document.activeElement === el && s.rangeCount && el.contains(s.focusNode);
+      let at = 0;
+      if (here) { const r = document.createRange(); r.selectNodeContents(el); r.setEnd(s.focusNode, s.focusOffset); at = Math.min(text.length, r.toString().length); }
+      el.innerHTML = h;
+      if (here) s.collapse(...pointAt(at, el));
+    };
+    const read = () => el.textContent.replace(/\s/g, ' ').slice(0, 80);
+    el.addEventListener('beforeinput', e => { if (e.inputType.startsWith('format')) e.preventDefault(); });
+    el.addEventListener('input', e => { if (!e.isComposing) paint(read()); onType?.(read().trim()); });
+    el.addEventListener('compositionend', () => paint(read()));
+    el.addEventListener('blur', () => { paint(read().trim()); el.scrollLeft = 0; });
+    el.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain').replace(/\s+/g, ' ')); });
+    el.addEventListener('drop', e => e.preventDefault());
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); onEnter(); } });
+    return { get: () => read().trim(), set: paint };
+  }
   function selection() {
     const s = getSelection();
     if (!s.rangeCount || !editor.contains(s.getRangeAt(0).startContainer)) return saved;
@@ -58,11 +80,11 @@
     saved = selection();
     if (!box.hidden && buffer()?.start !== shown.start) hide();
   });
-  function pointAt(offset) {
-    const walk = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+  function pointAt(offset, el = editor) {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let n, last = null;
     while ((n = walk.nextNode())) { if (offset <= n.length) return [n, offset]; offset -= n.length; last = n; }
-    return last ? [last, last.length] : [editor, 0];
+    return last ? [last, last.length] : [el, 0];
   }
   function rangeOf(a, b) { const r = document.createRange(); r.setStart(...pointAt(a)); r.setEnd(...pointAt(b)); return r; }
   function setCaret(a) {
@@ -91,13 +113,13 @@
     if (document.activeElement === editor || !phone.matches) { editor.focus({ preventScroll: true }); setCaret(caret); } else saved = [caret, caret];
     changed(text);
   }
-  /** The start screen: a logo over one box. Writing turns the box into the page. */
+  /** The start screen: the logo with the cursor under it. Writing opens up the page. */
   const rootClass = document.documentElement.classList;
   function setStart(v) {
     v = v && latin.hidden;
     if (rootClass.contains('start') === v) return;
     rootClass.toggle('start', v);
-    const until = performance.now() + 320; // keep the suggestions at the cursor while the box grows
+    const until = performance.now() + 320; // keep the suggestions at the cursor while the page opens
     (function follow() { place(); if (performance.now() < until) requestAnimationFrame(follow); })();
   }
   function changed(text) {
@@ -357,7 +379,11 @@
     const l = $('latin-text'), room = page.scrollHeight - page.clientHeight; // the Latin side follows along
     if (!latin.hidden && !phone.matches && room > 0) l.scrollTop = page.scrollTop / room * (l.scrollHeight - l.clientHeight);
   }, { passive: true });
-  page.addEventListener('mousedown', e => { if (e.target === page) { e.preventDefault(); editor.focus(); setCaret(getText().length); } });
+  // The whole page is writable: a press anywhere puts the cursor at the end
+  const sheet = document.querySelector('.page');
+  const pressed = e => !latin.contains(e.target) && !editor.contains(e.target) && !(e.target === page && e.offsetX > page.clientWidth);
+  sheet.addEventListener('mousedown', e => { if (!phone.matches && pressed(e)) { e.preventDefault(); editor.focus({ preventScroll: true }); setCaret(getText().length); } });
+  sheet.addEventListener('click', e => { if (phone.matches && pressed(e)) { editor.focus({ preventScroll: true }); setCaret(getText().length); } });
   addEventListener('resize', place);
 
   // Pressing a suggestion or tool must not take focus (or the phone keyboard) away
@@ -394,14 +420,15 @@
     drawDocs();
   });
 
+  const title = titleField($('doc-title'), t => { doc.title = t; saveSoon(); }, () => { editor.focus(); setCaret(saved[1]); });
+  const rename = titleField($('rename-input'), null, () => $('rename-form').requestSubmit());
   function open(d) {
     doc = d;
     hide(); kept = -1;
     past = [{ t: d.text, c: d.text.length }]; future = []; lastKind = '';
     editor.innerHTML = toHtml(d.text);
     saved = [d.text.length, d.text.length];
-    $('doc-title').value = d.title;
-    $('doc-title').placeholder = 'Untitled';
+    title.set(d.title);
     setStart(!d.text && !(phone.matches && document.activeElement === editor));
     page.scrollTop = 0;
     drawCounts(d.text); drawLatin(d.text); drawTools(); drawDocs();
@@ -412,7 +439,7 @@
     $('doc-list').replaceChildren(...docs.map(d => {
       const li = document.createElement('li'); li.className = 'doc' + (d === doc ? ' on' : '');
       const b = document.createElement('button'); b.className = 'doc-open'; if (d === doc) b.setAttribute('aria-current', 'true');
-      const t = document.createElement('b'); t.textContent = nameOf(d);
+      const t = document.createElement('b'); t.innerHTML = named(nameOf(d));
       const s = document.createElement('small'); s.textContent = when(d.updated);
       b.append(t, s); b.onclick = () => { if (d !== doc) { saveNow(); open(d); } shelf(false); };
       const x = document.createElement('button'); x.className = 'doc-del'; x.setAttribute('aria-label', 'Delete ' + nameOf(d));
@@ -440,11 +467,8 @@
     });
   }
   $('btn-new').onclick = () => { shelf(false); if (!doc.text && !doc.title) { setStart(true); return editor.focus(); } saveNow(); const d = blank(); docs.unshift(d); open(d); saveNow(); editor.focus(); };
-  $('doc-title').addEventListener('input', e => { doc.title = e.target.value.trim(); saveSoon(); });
-  $('doc-title').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); editor.focus(); setCaret(saved[1]); } });
-
-  $('t-rename').onclick = () => { menu(false); $('rename-input').value = doc.title; $('rename-input').placeholder = nameOf(doc); $('rename-modal').showModal(); };
-  $('rename-form').addEventListener('submit', e => { e.preventDefault(); $('doc-title').value = doc.title = $('rename-input').value.trim(); saveNow(); $('rename-modal').close(); toast('Renamed'); });
+  $('t-rename').onclick = () => { menu(false); rename.set(doc.title); $('rename-input').dataset.hint = nameOf(doc); $('rename-modal').showModal(); $('rename-input').focus(); getSelection().collapse(...pointAt(80, $('rename-input'))); };
+  $('rename-form').addEventListener('submit', e => { e.preventDefault(); doc.title = rename.get(); title.set(doc.title); saveNow(); $('rename-modal').close(); toast('Renamed'); });
 
   function shelf(v) { $('shelf').classList.toggle('open', v); $('scrim').hidden = !v; if (v) { editor.blur(); hide(); if (phone.matches) $('btn-shelf-close').focus(); } }
   $('btn-shelf').onclick = () => shelf(true);
@@ -538,7 +562,7 @@
     latin.hidden = !v;
     rootClass.toggle('latin-on', v);
     $('btn-reverse').setAttribute('aria-pressed', v);
-    $('copy-label').textContent = v ? 'Copy Latin' : 'Copy';
+    $('copy-label').textContent = v ? 'Copy Latin' : 'Copy'; $('btn-copy').setAttribute('aria-label', v ? 'Copy Latin' : 'Copy');
     setStart(!v && !getText());
     drawLatin();
   }
@@ -623,7 +647,7 @@
 
   for (const [id, key, def, after] of [
     ['set-gloss', 'setting_gloss', true], ['set-space', 'setting_space', false], ['set-learn', 'setting_learn', true],
-    ['set-splash', 'setting_splash_screen', true], ['set-honorifics', 'setting_honorifics', true, () => { editor.innerHTML = toHtml(getText()); }],
+    ['set-splash', 'setting_splash_screen', true], ['set-honorifics', 'setting_honorifics', true, () => { editor.innerHTML = toHtml(getText()); title.set(doc.title); drawDocs(); }],
   ]) { const el = $(id); if (localStorage.getItem(key) === null) store.set(key, String(def)); el.checked = on(key); el.onchange = () => { store.set(key, String(el.checked)); after?.(); }; }
 
   let memTimer;
