@@ -16,13 +16,13 @@ Saebyok is a client-side, predictive web-based text editor that allows users to 
 
 ## Version number
 
-Change it in one place, near the top of `index.html`:
+Change it near the top of `index.html`:
 
 ```html
-<meta name="version" content="1.1" />
+<meta name="version" content="2.1" />
 ```
 
-The small logo, start screen, page title and About text all follow.
+The small logo, start screen, page title and About text all follow. Then change the `name` line in `manifest.json`, which is what the installed app is called.
 
 ## Files
 
