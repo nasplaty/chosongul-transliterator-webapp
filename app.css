@@ -203,7 +203,7 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--gold); }
 /* Text size: a small panel under its button, so the text itself is the preview */
 .size { position: relative; }
 /* Letter icons, one style: aA for text size, A아 for Romanize */
-.aa { font: 600 12px/20px var(--font-ui); white-space: nowrap; } .aa .ko { position: relative; top: -.098em; margin-left: .12em; font: 700 .538em/1 'KP-IconA', 'PwkshgNK', sans-serif; } /* as tall as the small A in aA */ .aa b { font-size: 17px; font-weight: 600; }
+.aa { font: 600 12px/20px var(--font-ui); white-space: nowrap; } .aa .ko { position: relative; top: -.098em; margin-left: -.03em; font: 700 .538em/1 'KP-IconA', 'PwkshgNK', sans-serif; } /* as tall as the small A in aA */ .aa b { font-size: 17px; font-weight: 600; }
 .size .text-btn[aria-expanded='true'] { background: var(--veil-2); }
 .size-pop { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; display: flex; align-items: center; gap: 6px; padding: 8px 14px 8px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
 .size-pop input { width: 170px; }
