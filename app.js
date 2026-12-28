@@ -127,14 +127,14 @@
     const until = performance.now() + 320; // keep the suggestions at the cursor while the page opens
     (function follow() { place(); if (performance.now() < until) requestAnimationFrame(follow); })();
   }
-  /** The open sidebar must not cover the headline, because it carries the leader's name. The shade starts below it, and so does a sidebar that would reach it */
+  /** Nothing may cover the headline, because it carries the leader's name. The windows and every shade start below it, and so does a sidebar that would reach it.
+      This is always up to date, not only while something is open: a sidebar that is closing is still on the page */
   function clearNews() {
-    const n = $('news'), side = $('shelf'), box = n.getBoundingClientRect();
-    document.documentElement.style.removeProperty('--clear-top');
-    if (!side.classList.contains('open') || box.bottom < 1) return;
-    rootClass.toggle('reaches', Math.min(...[...n.children].filter(a => a.offsetWidth).map(a => a.getBoundingClientRect().left)) < side.offsetWidth + 8);
-    document.documentElement.style.setProperty('--clear-top', Math.ceil(box.bottom) + 'px');
+    const n = $('news'), end = Math.max(0, Math.ceil(n.getBoundingClientRect().bottom)) + 'px', root = document.documentElement.style;
+    rootClass.toggle('reaches', Math.min(...[...n.children].filter(a => a.offsetWidth).map(a => a.getBoundingClientRect().left)) < $('shelf').offsetWidth + 8);
+    if (root.getPropertyValue('--clear-top') !== end) root.setProperty('--clear-top', end);
   }
+  new ResizeObserver(clearNews).observe($('news'));
   function changed(text) {
     if (text) setStart(false);
     doc.text = text; doc.updated = Date.now();
@@ -553,7 +553,6 @@
     $('shelf').classList.toggle('open', v); $('scrim').hidden = !v;
     if (v) { editor.blur(); hide(); $('btn-shelf-close').focus(); }
     else if (!phone.matches) editor.focus({ preventScroll: true });
-    clearNews();
   }
   $('btn-shelf').onclick = () => shelf(true);
   $('btn-shelf-close').onclick = $('scrim').onclick = () => shelf(false);
