@@ -831,7 +831,8 @@
   start();
   loadNews();
 
-  const firstVisit = () => { if (store.get('saebyok_tutorial_seen', '') !== 'true') { store.set('saebyok_tutorial_seen', 'true'); $('tutorial-modal').showModal(); } };
+  // '2' = has seen this How to use. Version 1.1 wrote 'true', so people coming from it see the new one once
+  const firstVisit = () => { if (store.get('saebyok_tutorial_seen', '') !== '2') { store.set('saebyok_tutorial_seen', '2'); $('tutorial-modal').showModal(); } };
   if ($('splash-quote-screen')?.hidden === false) addEventListener('splash-done', firstVisit, { once: true }); else firstVisit();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) navigator.serviceWorker.register('sw.js').catch(() => {});
