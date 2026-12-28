@@ -328,8 +328,11 @@ kbd { display: inline-block; min-width: 26px; padding: 2px 7px; text-align: cent
   /* Romanize takes the whole page, with the way back at the top */
   .latin { border: 0; }
   .latin-on :is(.writing, .tools, .bar > .icon-btn, .bar > .brand, .loan-btn) { display: none; }
-  #btn-latin-back { display: none; margin-right: auto; padding: 11px 14px 11px 6px; }
-  .latin-on #btn-latin-back { display: inline-flex; }
+  #btn-latin-back, #latin-title { display: none; }
+  .latin-on #btn-latin-back { display: inline-flex; padding: 11px; } /* as wide as Copy on the other side, so the title is centred */
+  .latin-on #btn-latin-back svg { width: 22px; height: 22px; }
+  .latin-on #latin-title { display: block; flex: 1; text-align: center; font-size: 16px; font-weight: 500; }
+  .latin-on .bar-actions .text-btn.main { margin: 0; padding: 13px; }
   .latin-text { padding: 8px 18px 14px; overscroll-behavior: contain; }
   .latin-foot { padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); }
   .latin-foot .modes button { padding: 8px 10px; min-height: 40px; }
@@ -348,7 +351,9 @@ kbd { display: inline-block; min-width: 26px; padding: 2px 7px; text-align: cent
   .tools, .cand { height: 58px; background: var(--panel); border-top: 1px solid var(--line); }
   .tools { flex: none; justify-content: space-around; align-items: center; box-sizing: content-box; padding-bottom: env(safe-area-inset-bottom); }
   .tools button { min-width: 50px; min-height: 48px; display: grid; place-items: center; font-family: 'PwkshgNK', var(--font-ui); font-size: 19px; }
-  .tools .wide { display: flex; align-items: center; gap: 8px; padding: 0 10px; font: 500 15px var(--font-ui); }
+  .tools .to-latin { display: flex; align-items: center; justify-content: center; gap: 3px; padding: 0 6px; }
+  .to-latin svg { width: 15px; height: 15px; color: var(--soft); translate: 0 -1px; }
+  .to-latin b { font: 500 18px var(--font-ui); translate: 0 -2px; }
   .tools button:active { background: var(--veil-2); }
   .tools button:disabled { opacity: .32; }
 
