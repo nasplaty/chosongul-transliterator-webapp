@@ -9,7 +9,7 @@ Saebyok is a client-side, predictive web-based text editor that allows users to 
 - **Verb endings and particles:** `kongbuhayossumnida` → 공부하였습니다, `hakkyoeso` → 학교에서.
 - **Meanings:** short English glosses and hanja help tell homophones apart.
 - **Learning:** words you pick move up next time. Everything stays in the browser.
-- **Loanwords mode** (called Foreign before 2.1): type a word from another language as it is spelled, `computer` → 콤퓨터, with a spelled-by-sound fallback.
+- **Loanwords** (a switch at the top, called Foreign mode before 2.1): type a word from another language as it is spelled, `computer` → 콤퓨터, with a spelled-by-sound fallback.
 - **Romanize:** turns Chosongul back into Latin letters, in DPRK or McCune–Reischauer style. The leaders' names keep their official spelling (`Kim Jong Un`) and stand out as they do in the text.
 - **Documents, My words, undo/redo.** Open `.txt` files (or drop them on the page) and save as `.txt`.
 - **Works offline** after the first visit, and installs as an app.

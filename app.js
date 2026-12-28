@@ -582,12 +582,13 @@
     foreign = f;
     rootClass.toggle('loan', f); // changes the hint on an empty page
     const seen = +store.get('loan_tip', 0);
-    if (f && getText() && seen < 3) { store.set('loan_tip', String(seen + 1)); toast('Type the word as it’s spelled: computer → 콤퓨터'); }
-    $('mode-kp').setAttribute('aria-checked', !f); $('mode-foreign').setAttribute('aria-checked', f);
+    if (f && getText() && seen < 3) { store.set('loan_tip', String(seen + 1)); toast('Type it as spelled: computer → 콤퓨터'); }
+    $('btn-loan').setAttribute('aria-checked', f);
     if (!phone.matches || document.activeElement === editor) editor.focus();
     refresh();
   }
-  for (const id of ['mode-kp', 'mode-foreign']) { $(id).addEventListener('mousedown', e => e.preventDefault()); $(id).onclick = () => setMode(id === 'mode-foreign'); }
+  $('btn-loan').addEventListener('mousedown', e => e.preventDefault());
+  $('btn-loan').onclick = () => setMode(!foreign);
 
   // ── My words ───────────────────────────────────────────────────────
   let words = store.json('saebyok_words', []);

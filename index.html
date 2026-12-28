@@ -69,11 +69,9 @@
         <button id="btn-shelf" class="icon-btn phone" aria-label="Open documents and settings"><svg><use href="#i-menu"/></svg></button>
         <span class="brand phone"><img src="img/brush.webp" alt="새벽" width="600" height="305" /><b class="version"></b></span>
         <button id="btn-latin-back" class="text-btn phone"><svg><use href="#i-left"/></svg>Back</button>
-        <div class="modes" role="radiogroup" aria-label="Typing mode">
-          <button id="mode-kp" role="radio" aria-checked="true" title="Type how a Korean word sounds: choson → 조선">Korean</button>
-          <button id="mode-foreign" role="radio" aria-checked="false" title="Type a word from another language as it’s spelled: computer → 콤퓨터">Loanwords</button>
-        </div>
         <div id="doc-title" class="doc-title desk-only" contenteditable="true" role="textbox" aria-label="Document title" data-hint="Untitled" spellcheck="false"></div>
+        <!-- Off is normal Korean typing. Not on the start screen, unless it was left on. -->
+        <button id="btn-loan" class="text-btn loan-btn" role="switch" aria-checked="false" title="For words from other languages. Type them as they’re spelled: computer → 콤퓨터"><i></i>Loanwords</button>
         <div class="bar-actions">
           <span class="size desk-only">
             <button id="btn-size" class="text-btn" aria-expanded="false" aria-controls="size-pop" title="Text size"><i class="aa" aria-hidden="true">A<b>A</b></i><span>Text size</span></button>
@@ -166,7 +164,7 @@
         <li>Accents are optional: <b>choson</b> and <b>chosŏn</b> both give 조선. Use <b>k’ t’ p’ ch’</b> for ㅋ ㅌ ㅍ ㅊ.</li>
         <li>Verb endings and particles work in one go: <b>kongbuhayossumnida</b> gives 공부하였습니다.</li>
         <li>Type <b>"</b> for 《 》.</li>
-        <li>Switch to <b>Loanwords</b> for words Korean took from other languages, and for foreign names. Type them as they’re spelled: <b>computer</b> gives 콤퓨터.</li>
+        <li>Turn on <b>Loanwords</b> at the top for words Korean took from other languages, and for foreign names. Type them as they’re spelled: <b>computer</b> gives 콤퓨터.</li>
         <li><b>Romanize</b> turns Chosongul back into Latin letters. You can paste text in too.</li>
         <li>Open a <b>.txt</b> file from the documents list, or drop it on the page.</li>
         <li>Words you pick move up the list next time. This stays on your device.</li>

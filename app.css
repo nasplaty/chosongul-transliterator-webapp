@@ -112,6 +112,14 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .modes button:hover { color: var(--ink); }
 .modes button[aria-checked='true'] { background: var(--gold); color: var(--on-gold); }
 .bar-actions { display: flex; gap: 4px; }
+/* Loanwords: one quiet switch, lit while it is on */
+.loan-btn { margin-right: -10px; }
+.loan-btn i { flex: none; width: 26px; height: 16px; border-radius: 8px; background: var(--veil-2); box-shadow: inset 0 0 0 1px var(--line); }
+.loan-btn i::before { content: ''; display: block; width: 10px; height: 10px; margin: 3px; border-radius: 50%; background: var(--soft); transition: translate .15s; }
+.loan-btn[aria-checked='true'] { color: var(--mark); }
+.loan-btn[aria-checked='true'] i { background: var(--gold); }
+.loan-btn[aria-checked='true'] i::before { translate: 10px 0; background: var(--on-gold); }
+.start:not(.loan) .loan-btn, .start .doc-title:empty { visibility: hidden; }
 .text-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; font-weight: 500; white-space: nowrap; }
 .text-btn svg { width: 18px; height: 18px; }
 .text-btn:hover { background: var(--veil-2); }
@@ -289,7 +297,7 @@ kbd { display: inline-block; min-width: 26px; padding: 2px 7px; text-align: cent
   .bar .brand img { width: 62px; margin: 0; }
   .bar .brand .version { font-size: 13px; padding-bottom: 3px; }
   .start .bar .brand { visibility: hidden; }
-  .bar .modes button { padding: 7px 11px; font-size: 14px; min-height: 36px; }
+  .loan-btn { margin: 0; min-height: 44px; font-size: 14px; }
   .bar-actions .text-btn.main { margin-left: 2px; padding: 12px; background: none; color: inherit; }
   .bar-actions .text-btn span { display: none; }
   .start .bar-actions { display: none; }
@@ -319,7 +327,7 @@ kbd { display: inline-block; min-width: 26px; padding: 2px 7px; text-align: cent
 
   /* Romanize takes the whole page, with the way back at the top */
   .latin { border: 0; }
-  .latin-on :is(.writing, .tools, .bar > .icon-btn, .bar > .brand, .bar > .modes) { display: none; }
+  .latin-on :is(.writing, .tools, .bar > .icon-btn, .bar > .brand, .loan-btn) { display: none; }
   #btn-latin-back { display: none; margin-right: auto; padding: 11px 14px 11px 6px; }
   .latin-on #btn-latin-back { display: inline-flex; }
   .latin-text { padding: 8px 18px 14px; overscroll-behavior: contain; }
@@ -376,6 +384,5 @@ kbd { display: inline-block; min-width: 26px; padding: 2px 7px; text-align: cent
   .kb .ridges { display: none; }
   .kb :is(.tools, .cand) { padding-bottom: 0; }
 }
-@media (max-width: 380px) { .bar .modes button { padding-inline: 8px; } }
 @media (max-width: 820px) and (max-height: 420px) { .start .foot { min-height: 0; padding-block: 2px 6px; } } /* a phone on its side: room for the logo */
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
