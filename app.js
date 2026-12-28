@@ -287,7 +287,9 @@
     glossCache.set(word, out);
     return out;
   }
-  const meaningOf = x => glossOf(x.word) || (x.base ? glossOf(x.base) : null);
+  // Straight after a word, 의 and 에 are its endings, not the nouns in the dictionary
+  const ENDINGS = { 의: { en: '’s, of', hanja: '' }, 에: { en: 'at, in, to', hanja: '' } };
+  const meaningOf = x => (ENDINGS[x.word] && before(shown.start).attached ? ENDINGS[x.word] : null) || glossOf(x.word) || (x.base ? glossOf(x.base) : null);
   function describe(x) {
     if (x.kind === 'own') return 'my word';
     if (x.kind === 'title') return '★';
