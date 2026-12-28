@@ -80,7 +80,7 @@
               <button data-step="-2" aria-label="Smaller text">A</button><input type="range" class="size-in" min="14" max="48" aria-label="Text size" /><button data-step="2" aria-label="Larger text">A</button><output class="size-out"></output>
             </span>
           </span>
-          <button id="btn-reverse" class="text-btn desk-only" aria-pressed="false" title="Show this text in Latin letters"><svg><use href="#i-latin"/></svg><span>Romanize</span></button>
+          <button id="btn-reverse" class="text-btn desk-only" aria-pressed="false" title="Show this text in Latin letters"><i class="aa" aria-hidden="true"><b>A<span class="ko">아</span></b></i><span>Romanize</span></button>
           <button id="btn-export" class="text-btn desk-only" title="Save as a .txt file"><svg><use href="#i-down"/></svg><span>Save .txt</span></button>
           <button id="btn-clear" class="text-btn desk-only" title="Clear the text"><svg><use href="#i-trash"/></svg><span>Clear</span></button>
           <button id="btn-copy" class="text-btn main" aria-label="Copy"><svg><use href="#i-copy"/></svg><span id="copy-label">Copy</span></button>
@@ -121,7 +121,7 @@
         <button id="t-undo" aria-label="Undo"><svg><use href="#i-undo"/></svg></button>
         <button id="t-redo" aria-label="Redo"><svg><use href="#i-redo"/></svg></button>
         <button id="t-quote" aria-label="Insert quotation marks">《》</button>
-        <button id="t-reverse" aria-label="Romanize"><svg><use href="#i-latin"/></svg></button>
+        <button id="t-reverse" aria-label="Romanize"><i class="aa" aria-hidden="true"><b>A<span class="ko">아</span></b></i></button>
         <button id="t-more" aria-label="More" aria-expanded="false"><svg><use href="#i-more"/></svg></button>
       </div>
       <div id="more-menu" class="menu phone" hidden>
@@ -292,8 +292,6 @@
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.8v.1"/></symbol>
-    <!-- A and a smaller 아, both outlines from Hwan Gothic, thickened a little so their strokes match -->
-    <symbol id="i-latin" viewBox="0 0 28.8 24"><path fill="currentColor" stroke-width="6" transform="translate(-0.20 20.83) scale(0.0197 -0.0197)" d="M609 125Q614 108 614 93Q614 72 602.0 57.0Q590 42 569 42Q547 42 535 81L479 263H220L167 81Q156 44 128 44Q110 44 98.0 58.5Q86 73 86 92Q86 106 93 128L296 813Q308 853 348 853Q393 853 405 811ZM453 352 346 718 247 352Z"/><path fill="currentColor" stroke-width="26" transform="translate(13.61 19.58) scale(0.0145 -0.0145)" d="M832 392V16Q832 -29 786 -29Q740 -29 740 16V824Q740 870 786 870Q832 870 832 824V485H899Q945 485 945 439Q945 392 899 392ZM576 267Q576 156 519 83Q458 4 350 2Q240 0 179 81Q125 153 125 267V573Q125 686 181 759Q243 839 352 839Q460 839 521 758Q576 684 576 573ZM484 267V573Q484 659 461 698Q430 747 351 747Q271 747 241 698Q217 659 217 573V267Q217 174 237 140Q264 93 349 93Q429 93 460 142Q484 180 484 267Z"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/></symbol>
     <symbol id="i-up-file" viewBox="0 0 24 24"><path d="M13 3H6v18h12V8zM13 3v5h5M12 18v-6M9.500 14l2.500-2.500 2.500 2.500"/></symbol>
     <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>

@@ -122,7 +122,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .start:not(.loan) .loan-btn, .start .doc-title:empty { visibility: hidden; }
 .text-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; font-weight: 500; white-space: nowrap; }
 .text-btn svg { width: 18px; height: 18px; }
-#btn-reverse svg { width: 25px; height: 21px; margin-block: -1.5px; }
 .text-btn:hover { background: var(--veil-2); }
 .text-btn[aria-pressed='true'] { background: var(--veil-2); box-shadow: inset 0 0 0 1px var(--mark); }
 .text-btn.main { background: var(--ink); color: var(--panel); margin-left: 6px; }
@@ -201,7 +200,8 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--gold); }
 @keyframes pulse { to { opacity: .25; } }
 /* Text size: a small panel under its button, so the text itself is the preview */
 .size { position: relative; }
-.aa { font-style: normal; font-weight: 600; font-size: 12px; line-height: 20px; } .aa b { font-size: 17px; font-weight: 600; }
+/* Letter icons, one style: aA for text size, A아 for Romanize */
+.aa { font: 600 12px/20px var(--font-ui); white-space: nowrap; } .aa .ko { margin-left: .11em; font: 700 .778em/1 'PwkshgNK', var(--font-ui); } /* 아 in Hwan Gothic: this size gives it the A's height and weight */ .aa b { font-size: 17px; font-weight: 600; }
 .size .text-btn[aria-expanded='true'] { background: var(--veil-2); }
 .size-pop { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; display: flex; align-items: center; gap: 6px; padding: 8px 14px 8px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
 .size-pop input { width: 170px; }
@@ -277,7 +277,7 @@ kbd { display: inline-block; min-width: 26px; padding: 2px 7px; text-align: cent
 
 /* ── Medium: icons only in the bar ── */
 @media (max-width: 1180px) {
-  .bar-actions .text-btn:not(.main) span { display: none; }
+  .bar-actions .text-btn:not(.main) > span { display: none; }
 }
 
 /* ── Phones and small tablets ── */
@@ -352,7 +352,7 @@ kbd { display: inline-block; min-width: 26px; padding: 2px 7px; text-align: cent
   .tools, .cand { height: 58px; background: var(--panel); border-top: 1px solid var(--line); }
   .tools { flex: none; justify-content: space-around; align-items: center; box-sizing: content-box; padding-bottom: env(safe-area-inset-bottom); }
   .tools button { min-width: 50px; min-height: 48px; display: grid; place-items: center; font-family: 'PwkshgNK', var(--font-ui); font-size: 19px; }
-  #t-reverse svg { width: 29px; height: 24px; stroke-width: 1.6; }
+  #t-reverse .aa b { font-size: 21px; }
   .tools button:active { background: var(--veil-2); }
   .tools button:disabled { opacity: .32; }
 
