@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-  <!-- VERSION NUMBER: change it here, and in the "name" line of manifest.json (the installed app). The logo, start screen, page title and About follow this one. -->
+  <!-- VERSION NUMBER: change it in the three lines below, and in "name" and "short_name" in manifest.json (the installed app). The logo, start screen and About follow by themselves. -->
   <meta name="version" content="2.1" />
-  <title>《새벽》 | 현대로마문자 - 조선글 건반입력체계</title>
+  <title>Saebyok 2.1 - 《새벽》 | 현대로마문자 - 조선글 건반입력체계</title>
+  <meta property="og:title" content="Saebyok 2.1 - 《새벽》 | 현대로마문자 - 조선글 건반입력체계" />
   <meta name="description" content="A lightweight Korean predictive input engine. Type DPR Korean standard McCune-Reischauer romanisation and get instant Chosongul word suggestions." />
   <meta name="theme-color" content="#0c0e20" />
   <link rel="icon" type="image/x-icon" href="img/favicon.ico" />
@@ -15,7 +16,6 @@
   <link rel="manifest" href="manifest.json" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="《새벽》 | 현대로마문자 - 조선글 건반입력체계" />
   <meta property="og:description" content="Type DPR Korean standard McCune-Reischauer romanisation and get instant Korean word suggestions in real time." />
   <meta property="og:image" content="https://saebyok.vercel.app/img/android-chrome-512x512.png" />
   <meta property="og:url" content="https://saebyok.vercel.app/" />
@@ -31,9 +31,9 @@
       document.documentElement.dataset.theme = t;
     })();
   </script>
-  <link rel="preload" href="data/dict.txt" as="fetch" crossorigin />
   <link rel="preload" href="news.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="app.css" />
+  <!-- No preload for data/dict.txt: it is 3 MB and would hold back the first picture on a slow connection. app.js asks for it as soon as the page is styled -->
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
 </head>

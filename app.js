@@ -12,7 +12,6 @@
   // ── Version number: set in index.html, <meta name="version"> ───────
   const VERSION = document.querySelector('meta[name=version]').content;
   for (const v of document.querySelectorAll('.version')) v.textContent = VERSION;
-  document.title = document.title.replace('》', '》 ' + VERSION);
 
   // ── Saved settings ─────────────────────────────────────────────────
   const store = {

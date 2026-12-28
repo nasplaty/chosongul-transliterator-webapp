@@ -1,6 +1,6 @@
 {
-  "name": "《새벽》 2.1 | 현대로마문자 - 조선글 건반입력체계",
-  "short_name": "새벽",
+  "name": "Saebyok 2.1 - 《새벽》 | 현대로마문자 - 조선글 건반입력체계",
+  "short_name": "Saebyok 2.1",
   "description": "A lightweight Korean predictive input engine. Type DPR Korean standard McCune-Reischauer romanisation and get instant Chosongul word suggestions.",
   "start_url": "/",
   "display": "standalone",
