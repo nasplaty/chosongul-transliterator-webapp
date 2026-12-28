@@ -7,7 +7,12 @@
   const { Engine, romanize, romanizeRun, loanword, fold, clean } = Saebyok;
   const $ = id => document.getElementById(id);
   const phone = matchMedia('(max-width: 820px)');
-  const editor = $('main-editor'), page = $('page'), box = $('candidate-box'), list = $('candidate-list');
+  const editor = $('main-editor'), latin = $('latin'), page = $('writing'), box = $('candidate-box'), list = $('candidate-list');
+
+  // ── Version number: set in index.html, <meta name="version"> ───────
+  const VERSION = document.querySelector('meta[name=version]').content;
+  for (const v of document.querySelectorAll('.version')) v.textContent = VERSION;
+  document.title = document.title.replace('》', '》 ' + VERSION);
 
   // ── Saved settings ─────────────────────────────────────────────────
   const store = {
@@ -86,8 +91,17 @@
     if (document.activeElement === editor || !phone.matches) { editor.focus({ preventScroll: true }); setCaret(caret); } else saved = [caret, caret];
     changed(text);
   }
+  /** The start screen: a logo over one box. Writing turns the box into the page. */
+  const rootClass = document.documentElement.classList;
+  function setStart(v) {
+    v = v && latin.hidden;
+    if (rootClass.contains('start') === v) return;
+    rootClass.toggle('start', v);
+    const until = performance.now() + 320; // keep the suggestions at the cursor while the box grows
+    (function follow() { place(); if (performance.now() < until) requestAnimationFrame(follow); })();
+  }
   function changed(text) {
-    $('welcome').hidden = text.length > 0;
+    if (text) setStart(false);
     doc.text = text; doc.updated = Date.now();
     saveSoon(); drawCounts(text); drawLatin(text); drawTools();
   }
@@ -336,25 +350,22 @@
     const act = { ArrowDown: () => move(1), ArrowUp: () => move(-1), ArrowRight: () => turn(1), ArrowLeft: () => turn(-1), PageDown: () => turn(1), PageUp: () => turn(-1), Escape: () => { kept = shown.start; hide(); } }[e.key];
     if (act) { e.preventDefault(); act(); }
   });
-  editor.addEventListener('blur', () => { if (!phone.matches) hide(); });
-  page.addEventListener('scroll', place, { passive: true });
+  editor.addEventListener('focus', () => { if (phone.matches) setStart(false); });
+  editor.addEventListener('blur', () => { if (!phone.matches) hide(); else if (!getText()) setStart(true); });
+  page.addEventListener('scroll', () => {
+    place();
+    const l = $('latin-text'), room = page.scrollHeight - page.clientHeight; // the Latin side follows along
+    if (!latin.hidden && !phone.matches && room > 0) l.scrollTop = page.scrollTop / room * (l.scrollHeight - l.clientHeight);
+  }, { passive: true });
   page.addEventListener('mousedown', e => { if (e.target === page) { e.preventDefault(); editor.focus(); setCaret(getText().length); } });
   addEventListener('resize', place);
 
   // Pressing a suggestion or tool must not take focus (or the phone keyboard) away
-  for (const el of [box, $('tools')]) el.addEventListener('mousedown', e => e.preventDefault());
+  for (const el of [box, $('tools'), $('more-menu')]) el.addEventListener('mousedown', e => e.preventDefault());
   list.addEventListener('click', e => { const li = e.target.closest('.cand-item'); if (li) commit(+li.dataset.i); });
   $('btn-expand').onclick = () => setExpanded(!box.classList.contains('open'));
   $('cand-prev').onclick = () => turn(-1);
   $('cand-next').onclick = () => turn(1);
-  $('examples').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    editor.focus();
-    replace(0, getText().length, b.dataset.q);
-    refresh();
-  });
-
   // ── Documents ──────────────────────────────────────────────────────
   let docs = store.json('saebyok_docs', null), doc;
   const blank = (text = '') => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: '', text, updated: Date.now() });
@@ -391,7 +402,7 @@
     saved = [d.text.length, d.text.length];
     $('doc-title').value = d.title;
     $('doc-title').placeholder = 'Untitled';
-    $('welcome').hidden = d.text.length > 0;
+    setStart(!d.text && !(phone.matches && document.activeElement === editor));
     page.scrollTop = 0;
     drawCounts(d.text); drawLatin(d.text); drawTools(); drawDocs();
     store.set('saebyok_open', d.id);
@@ -428,22 +439,56 @@
       docs.splice(Math.min(i, docs.length), 0, d); open(d); saveNow();
     });
   }
-  $('btn-new').onclick = () => { shelf(false); if (!doc.text && !doc.title) return editor.focus(); saveNow(); const d = blank(); docs.unshift(d); open(d); saveNow(); editor.focus(); };
+  $('btn-new').onclick = () => { shelf(false); if (!doc.text && !doc.title) { setStart(true); return editor.focus(); } saveNow(); const d = blank(); docs.unshift(d); open(d); saveNow(); editor.focus(); };
   $('doc-title').addEventListener('input', e => { doc.title = e.target.value.trim(); saveSoon(); });
   $('doc-title').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); editor.focus(); setCaret(saved[1]); } });
+
+  $('t-rename').onclick = () => { menu(false); $('rename-input').value = doc.title; $('rename-input').placeholder = nameOf(doc); $('rename-modal').showModal(); };
+  $('rename-form').addEventListener('submit', e => { e.preventDefault(); $('doc-title').value = doc.title = $('rename-input').value.trim(); saveNow(); $('rename-modal').close(); toast('Renamed'); });
 
   function shelf(v) { $('shelf').classList.toggle('open', v); $('scrim').hidden = !v; if (v) { editor.blur(); hide(); if (phone.matches) $('btn-shelf-close').focus(); } }
   $('btn-shelf').onclick = () => shelf(true);
   $('btn-shelf-close').onclick = $('scrim').onclick = () => shelf(false);
   addEventListener('keydown', e => { if (e.key === 'Escape' && $('shelf').classList.contains('open')) shelf(false); });
 
-  // ── Copy, export, clear ────────────────────────────────────────────
-  async function copy(text) {
-    if (!text.trim()) return toast('Nothing to copy yet');
-    try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Couldn’t copy. Select the text and copy it yourself.'); }
+  // ── Open .txt files ────────────────────────────────────────────────
+  async function readText(file) {
+    if (file.size > 1.5e6) throw new Error(`${file.name} is too big to open here. The limit is 1.5 MB.`);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const wide = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : '';
+    let text;
+    if (wide) text = new TextDecoder(wide).decode(bytes);
+    else try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { text = new TextDecoder('euc-kr').decode(bytes); } // older Korean files
+    if (text.includes('\0')) throw new Error(`${file.name} isn’t a plain text file.`);
+    return text.replace(/\r\n?/g, '\n');
   }
-  $('btn-copy').onclick = () => copy(getText());
-  $('btn-latin-copy').onclick = () => copy($('latin-text').textContent);
+  async function importFiles(files) {
+    let last = null, n = 0;
+    for (const f of files) {
+      try {
+        const d = blank(await readText(f));
+        d.title = f.name.replace(/\.(txt|text)$/i, '').slice(0, 80);
+        docs.unshift(d); last = d; n++;
+      } catch (err) { toast(err.message); }
+    }
+    if (!last) return;
+    if (!doc.text && !doc.title) docs.splice(docs.indexOf(doc), 1); // don't leave an empty page behind
+    shelf(false); open(last); saveNow();
+    if (n === files.length) toast(n === 1 ? `Opened “${last.title}”` : `Opened ${n} files`);
+  }
+  $('btn-import').onclick = () => $('file-input').click();
+  $('file-input').onchange = async e => { await importFiles([...e.target.files]); e.target.value = ''; };
+  const hasFiles = e => e.dataTransfer?.types.includes('Files');
+  addEventListener('dragover', e => { if (hasFiles(e)) { e.preventDefault(); rootClass.add('dropping'); } });
+  addEventListener('dragleave', e => { if (!e.relatedTarget) rootClass.remove('dropping'); });
+  addEventListener('drop', e => { rootClass.remove('dropping'); if (hasFiles(e)) { e.preventDefault(); importFiles([...e.dataTransfer.files]); } });
+
+  // ── Copy, export, clear ────────────────────────────────────────────
+  async function copy(text, done = 'Copied') {
+    if (!text.trim()) return toast('Nothing to copy yet');
+    try { await navigator.clipboard.writeText(text); toast(done); } catch { toast('Couldn’t copy. Select the text and copy it yourself.'); }
+  }
+  $('btn-copy').onclick = () => (latin.hidden ? copy(getText()) : copy($('latin-text').textContent, 'Latin letters copied'));
   async function exportText() {
     const text = getText();
     if (!text.trim()) return toast('Nothing to save yet');
@@ -460,24 +505,45 @@
     hide(); replace(0, getText().length, '');
     toast('Text cleared', 'Undo', undo);
   }
-  $('btn-export').onclick = $('t-export').onclick = exportText;
-  $('btn-clear').onclick = $('t-clear').onclick = clear;
+  $('btn-export').onclick = exportText;
+  $('btn-clear').onclick = clear;
+  $('t-export').onclick = () => { menu(false); exportText(); };
+  $('t-clear').onclick = () => { menu(false); clear(); };
+  function menu(v) { $('more-menu').hidden = !v; $('t-more').setAttribute('aria-expanded', v); }
+  $('t-more').onclick = () => menu($('more-menu').hidden);
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#more-menu, #t-more')) menu(false); });
   $('t-undo').onclick = undo; $('t-redo').onclick = redo;
   $('t-quote').onclick = () => { const [a, b] = selection(); const t = getText().slice(a, b); replace(a, b, `《${t}》`, a + 1 + t.length); };
   function drawTools() { $('t-undo').disabled = past.length < 2; $('t-redo').disabled = !future.length; $('t-clear').disabled = $('t-export').disabled = !doc.text; }
   function drawCounts(t) {
     const n = [...t.replace(/\s/g, '')].length, w = (t.match(/\S+/g) || []).length;
-    $('counts').textContent = n ? `${n.toLocaleString()} character${n === 1 ? '' : 's'}, ${w.toLocaleString()} word${w === 1 ? '' : 's'}` : '';
+    const line = n ? `${n.toLocaleString()} character${n === 1 ? '' : 's'}, ${w.toLocaleString()} word${w === 1 ? '' : 's'}` : '';
+    for (const el of document.querySelectorAll('.counts')) el.textContent = line;
   }
 
   // ── Romanize ───────────────────────────────────────────────────────
-  const latin = $('latin');
-  $('latin-style').value = store.get('latin_style', 'kp');
+  let latinStyle = store.get('latin_style', 'kp');
   $('latin-marks').checked = on('latin_marks');
-  function drawLatin(t = getText()) { if (!latin.hidden) $('latin-text').textContent = romanize(t, { style: $('latin-style').value, marks: $('latin-marks').checked }); }
-  $('latin-style').onchange = e => { store.set('latin_style', e.target.value); drawLatin(); };
+  function drawLatin(t = getText()) {
+    if (latin.hidden) return;
+    for (const b of $('latin-style').children) b.setAttribute('aria-checked', b.dataset.latin === latinStyle);
+    $('latin-text').textContent = romanize(t, { style: latinStyle, marks: $('latin-marks').checked });
+  }
+  $('latin-style').onclick = e => { const v = e.target.dataset.latin; if (v) { latinStyle = v; store.set('latin_style', v); drawLatin(); } };
   $('latin-marks').onchange = e => { store.set('latin_marks', String(e.target.checked)); drawLatin(); };
-  $('btn-reverse').onclick = () => { latin.hidden = !latin.hidden; $('btn-reverse').setAttribute('aria-pressed', !latin.hidden); drawLatin(); place(); };
+  /** PC: beside the text. Phone: in place of it. Copy always means the letters on show. */
+  function showLatin(v) {
+    hide(); menu(false);
+    if (v && phone.matches) editor.blur();
+    latin.hidden = !v;
+    rootClass.toggle('latin-on', v);
+    $('btn-reverse').setAttribute('aria-pressed', v);
+    $('copy-label').textContent = v ? 'Copy Latin' : 'Copy';
+    setStart(!v && !getText());
+    drawLatin();
+  }
+  $('btn-reverse').onclick = $('t-reverse').onclick = () => showLatin(latin.hidden);
+  $('btn-latin-back').onclick = () => showLatin(false);
 
   // ── Typing mode ────────────────────────────────────────────────────
   function setMode(f) {
@@ -552,7 +618,7 @@
   $('size-slider').oninput = e => applySize(e.target.value);
   $('btn-text-decrease').onclick = () => applySize(applySize() - 2);
   $('btn-text-increase').onclick = () => applySize(applySize() + 2);
-  phone.addEventListener('change', () => { applySize(); shelf(false); hide(); });
+  phone.addEventListener('change', () => { applySize(); shelf(false); menu(false); hide(); });
   applySize();
 
   for (const [id, key, def, after] of [
@@ -611,6 +677,7 @@
   }
   open(docs.find(d => d.id === store.get('saebyok_open', '')) || docs[0]);
   drawWords();
+  requestAnimationFrame(() => requestAnimationFrame(() => rootClass.add('live'))); // no motion on the first paint
   start();
 
   const firstVisit = () => { if (store.get('saebyok_tutorial_seen', '') !== 'true') { store.set('saebyok_tutorial_seen', 'true'); $('tutorial-modal').showModal(); } };

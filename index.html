@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="start">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-  <title>《새벽》 1.1 | 현대로마문자 - 조선글 건반입력체계</title>
+  <!-- VERSION NUMBER: change it here only. The logo, start screen, page title and About all follow. -->
+  <meta name="version" content="1.1" />
+  <title>《새벽》 | 현대로마문자 - 조선글 건반입력체계</title>
   <meta name="description" content="A lightweight Korean predictive input engine. Type DPR Korean standard McCune-Reischauer romanisation and get instant Chosongul word suggestions." />
   <meta name="theme-color" content="#0c0e20" />
   <link rel="icon" type="image/x-icon" href="img/favicon.ico" />
@@ -13,7 +15,7 @@
   <link rel="manifest" href="manifest.json" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="《새벽》 1.1 | 현대로마문자 - 조선글 건반입력체계" />
+  <meta property="og:title" content="《새벽》 | 현대로마문자 - 조선글 건반입력체계" />
   <meta property="og:description" content="Type DPR Korean standard McCune-Reischauer romanisation and get instant Korean word suggestions in real time." />
   <meta property="og:image" content="https://saebyok.vercel.app/img/android-chrome-512x512.png" />
   <meta property="og:url" content="https://saebyok.vercel.app/" />
@@ -47,10 +49,12 @@
     <!-- Documents -->
     <aside id="shelf" class="shelf" aria-label="Documents">
       <div class="shelf-top">
-        <img src="img/brush.webp" alt="새벽" class="shelf-logo" width="600" height="305" />
+        <span class="brand"><img src="img/brush.webp" alt="새벽" width="600" height="305" /><b class="version"></b></span>
         <button id="btn-shelf-close" class="icon-btn phone" aria-label="Close documents"><svg><use href="#i-x"/></svg></button>
       </div>
       <button id="btn-new" class="new-btn"><svg><use href="#i-plus"/></svg>New document</button>
+      <button id="btn-import" class="new-btn quiet"><svg><use href="#i-up-file"/></svg>Open a .txt file</button>
+      <input type="file" id="file-input" accept=".txt,text/plain" multiple hidden />
       <ul id="doc-list" class="doc-list"></ul>
       <nav class="shelf-links">
         <button id="btn-words"><svg><use href="#i-book"/></svg>My words</button>
@@ -63,54 +67,47 @@
     <main class="desk">
       <header class="bar">
         <button id="btn-shelf" class="icon-btn phone" aria-label="Open documents and settings"><svg><use href="#i-menu"/></svg></button>
-        <input id="doc-title" class="doc-title" aria-label="Document title" placeholder="Untitled" maxlength="80" spellcheck="false" autocomplete="off" />
+        <span class="brand phone"><img src="img/brush.webp" alt="새벽" width="600" height="305" /><b class="version"></b></span>
+        <button id="btn-latin-back" class="text-btn phone"><svg><use href="#i-left"/></svg>Back</button>
         <div class="modes" role="radiogroup" aria-label="Typing mode">
           <button id="mode-kp" role="radio" aria-checked="true" title="DPRK standard romanization">조선글</button>
           <button id="mode-foreign" role="radio" aria-checked="false" title="Foreign words and loanwords">Foreign</button>
         </div>
+        <input id="doc-title" class="doc-title desk-only" aria-label="Document title" placeholder="Untitled" maxlength="80" spellcheck="false" autocomplete="off" />
         <div class="bar-actions">
-          <button id="btn-reverse" class="text-btn" aria-pressed="false" title="Show this text in Latin letters"><svg><use href="#i-latin"/></svg><span>Romanize</span></button>
-          <button id="btn-export" class="text-btn desk-only" title="Save as a .txt file"><svg><use href="#i-down"/></svg><span>Export</span></button>
+          <button id="btn-reverse" class="text-btn desk-only" aria-pressed="false" title="Show this text in Latin letters"><svg><use href="#i-latin"/></svg><span>Romanize</span></button>
+          <button id="btn-export" class="text-btn desk-only" title="Save as a .txt file"><svg><use href="#i-down"/></svg><span>Save .txt</span></button>
           <button id="btn-clear" class="text-btn desk-only" title="Clear the text"><svg><use href="#i-trash"/></svg><span>Clear</span></button>
-          <button id="btn-copy" class="text-btn main"><svg><use href="#i-copy"/></svg><span>Copy</span></button>
+          <button id="btn-copy" class="text-btn main"><svg><use href="#i-copy"/></svg><span id="copy-label">Copy</span></button>
         </div>
       </header>
 
-      <div class="sheet">
-        <div class="page" id="page">
-          <div id="main-editor" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text editor"
-               spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" inputmode="text"></div>
-          <section id="welcome" class="welcome" aria-label="Getting started">
-            <img src="img/brush.webp" alt="새벽" width="600" height="305" />
-            <p class="welcome-ko">현대로마문자 – 조선글 건반입력체계</p>
-            <p class="welcome-en desk-only">Type Korean in Latin letters, then press Space.</p>
-            <p class="welcome-en phone">Type Korean in Latin letters, then tap a word.</p>
-            <div class="chips" id="examples">
-              <button data-q="choson"><b>choson</b>조선</button>
-              <button data-q="pyongyang"><b>pyongyang</b>평양</button>
-              <button data-q="chollima"><b>chollima</b>천리마</button>
-              <button data-q="mogossumnida"><b>mogossumnida</b>먹었습니다</button>
-              <button data-q="hakkyoeso"><b>hakkyoeso</b>학교에서</button>
+      <!-- Starts as a logo over one writing box. The box grows into the page once you write. -->
+      <div class="page">
+        <section id="welcome" class="hero" aria-label="새벽">
+          <img src="img/brush.webp" alt="새벽" width="600" height="305" />
+          <p>현대로마문자 – 조선글 건반입력체계 <span class="version"></span></p>
+        </section>
+        <div id="paper" class="paper">
+          <div id="writing" class="writing">
+            <div id="main-editor" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text editor"
+                 spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" inputmode="text"></div>
+          </div>
+          <section id="latin" class="latin" hidden aria-label="Text in Latin letters">
+            <div id="latin-text" class="latin-text" tabindex="0"></div>
+            <div class="latin-foot">
+              <div class="modes" role="radiogroup" aria-label="Spelling style" id="latin-style">
+                <button role="radio" data-latin="kp" title="kh, th, ph">DPRK</button><button role="radio" data-latin="mr" title="k’, t’, p’">McCune–Reischauer</button>
+              </div>
+              <label class="check"><input type="checkbox" id="latin-marks" checked />Show ŏ ŭ</label>
             </div>
           </section>
         </div>
-        <section id="latin" class="latin" hidden aria-label="Romanized text">
-          <div class="latin-head">
-            <h2>Latin letters</h2>
-            <button id="btn-latin-copy" class="text-btn"><svg><use href="#i-copy"/></svg><span>Copy</span></button>
-          </div>
-          <div id="latin-text" class="latin-text" tabindex="0"></div>
-          <div class="latin-foot">
-            <label class="mini">Style
-              <select id="latin-style"><option value="kp">DPRK (kh, th, ph)</option><option value="mr">McCune–Reischauer (k’, t’, p’)</option></select></label>
-            <label class="check"><input type="checkbox" id="latin-marks" checked />Show ŏ and ŭ</label>
-          </div>
-        </section>
       </div>
 
       <footer class="foot">
         <span id="db-status" class="db-status" role="status"><i></i><span>Loading dictionary</span></span>
-        <span id="counts" class="counts"></span>
+        <span class="counts"></span>
         <span class="size desk-only">
           <button id="btn-text-decrease" aria-label="Smaller text">A−</button><output id="text-size-indicator">26</output><button id="btn-text-increase" aria-label="Larger text">A+</button>
         </span>
@@ -121,8 +118,14 @@
         <button id="t-undo" aria-label="Undo"><svg><use href="#i-undo"/></svg></button>
         <button id="t-redo" aria-label="Redo"><svg><use href="#i-redo"/></svg></button>
         <button id="t-quote" aria-label="Insert quotation marks">《》</button>
-        <button id="t-export" aria-label="Save as text file"><svg><use href="#i-down"/></svg></button>
-        <button id="t-clear" aria-label="Clear the text"><svg><use href="#i-trash"/></svg></button>
+        <button id="t-reverse" class="wide"><svg><use href="#i-latin"/></svg>Romanize</button>
+        <button id="t-more" aria-label="More" aria-expanded="false"><svg><use href="#i-more"/></svg></button>
+      </div>
+      <div id="more-menu" class="menu phone" hidden>
+        <button id="t-rename"><svg><use href="#i-pen"/></svg>Rename</button>
+        <button id="t-export"><svg><use href="#i-down"/></svg>Save as .txt</button>
+        <button id="t-clear"><svg><use href="#i-trash"/></svg>Clear text</button>
+        <p class="counts"></p>
       </div>
     </main>
   </div>
@@ -151,6 +154,7 @@
         <li>Swipe the strip above the keyboard to see more words, then tap one.</li>
         <li>Tap the arrow at its right edge to see every word with its meaning.</li>
         <li>Your documents, words and settings are behind the menu at the top left.</li>
+        <li>Rename, save or clear the text from the ⋯ button.</li>
       </ul>
       <h3>Good to know</h3>
       <ul class="tips">
@@ -159,9 +163,19 @@
         <li>Type <b>"</b> for 《 》.</li>
         <li>Switch to <b>Foreign</b> for loanwords: <b>computer</b> gives 콤퓨터.</li>
         <li><b>Romanize</b> turns Chosongul back into Latin letters. You can paste text in too.</li>
+        <li>Open a <b>.txt</b> file from the documents list, or drop it on the page.</li>
         <li>Words you pick move up the list next time. This stays on your device.</li>
       </ul>
     </div>
+  </dialog>
+
+  <!-- Rename (phones; on PC the title is in the bar) -->
+  <dialog id="rename-modal" aria-labelledby="h-ren">
+    <div class="dlg-head"><h2 id="h-ren">Rename document</h2><button class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+    <form id="rename-form" class="dlg-body word-form">
+      <label>Title<input id="rename-input" maxlength="80" autocomplete="off" /></label>
+      <button class="text-btn main" type="submit">Save title</button>
+    </form>
   </dialog>
 
   <!-- My words -->
@@ -212,7 +226,7 @@
       <label class="row"><span>Highlight Great Leader Names</span><input type="checkbox" class="switch" id="set-honorifics" /></label>
 
       <h3>About</h3>
-      <p><strong>새벽</strong> is a predictive input engine that translates DPR Korea standard modified version of McCune-Reischauer romanisation into Chosongul word suggestions in real time. It is still in development, and suggestions may be wrong.</p>
+      <p><strong>새벽 <span class="version"></span></strong> is a predictive input engine that translates DPR Korea standard modified version of McCune-Reischauer romanisation into Chosongul word suggestions in real time. It is still in development, and suggestions may be wrong.</p>
       <p>The dictionary relies on data extracted from the <em>Samhung Multilingual Dictionary</em> and <em>Biyak Technoscientific Dictionary</em>. Massive thanks to <a href="https://digitalnk.com/blog/2020/05/08/porting-north-korean-dictionaries-with-rust/" target="_blank" rel="noopener noreferrer">Ben from digitalnk.com</a> for the incredible work reverse-engineering the original software, deciphering the KPS 9566 encoding, and exporting the raw database files that made this project possible.</p>
     </div>
   </dialog>
@@ -276,6 +290,9 @@
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.8v.1"/></symbol>
     <symbol id="i-latin" viewBox="0 0 24 24"><path d="M3 18L8 6l5 12M4.8 14h6.4M16 8h5M18.500 8v10"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/></symbol>
+    <symbol id="i-up-file" viewBox="0 0 24 24"><path d="M13 3H6v18h12V8zM13 3v5h5M12 18v-6M9.500 14l2.500-2.500 2.500 2.500"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V6a2 2 0 0 1 2-2h9v1"/></symbol>
     <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></symbol>

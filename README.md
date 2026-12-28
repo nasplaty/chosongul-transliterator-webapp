@@ -11,8 +11,18 @@ Saebyok is a client-side, predictive web-based text editor that allows users to 
 - **Learning:** words you pick move up next time. Everything stays in the browser.
 - **Foreign mode:** `computer` → 콤퓨터, with a spelled-by-sound fallback.
 - **Romanize:** turns Chosongul back into Latin letters, in DPRK or McCune–Reischauer style.
-- **Documents, My words, `.txt` export, undo/redo.**
+- **Documents, My words, undo/redo.** Open `.txt` files (or drop them on the page) and save as `.txt`.
 - **Works offline** after the first visit, and installs as an app.
+
+## Version number
+
+Change it in one place, near the top of `index.html`:
+
+```html
+<meta name="version" content="1.1" />
+```
+
+The small logo, start screen, page title and About text all follow.
 
 ## Files
 
