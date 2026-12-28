@@ -115,13 +115,30 @@
   }
   /** The start screen: the logo with the cursor under it. Writing opens up the page. */
   const rootClass = document.documentElement.classList;
+  let headline = null; // {title, date, url, list, source}
   function setStart(v) {
     v = v && latin.hidden;
     if (rootClass.contains('start') === v) return;
     rootClass.toggle('start', v);
+    placeNews();
     if (!v) shelf(false);
     const until = performance.now() + 320; // keep the suggestions at the cursor while the page opens
     (function follow() { place(); if (performance.now() < until) requestAnimationFrame(follow); })();
+  }
+  /** The headline sits above the disclaimer on the start screen, and above the toolbar while writing */
+  function placeNews() {
+    const home = rootClass.contains('start') ? document.querySelector('.foot') : document.querySelector('.desk');
+    if ($('news').parentNode !== home) home.prepend($('news'));
+  }
+  /** The open sidebar must not cover the headline, because it carries the leader's name. The shade stops at it, and so does a sidebar that would reach it */
+  function clearNews() {
+    const n = $('news'), side = $('shelf'), root = document.documentElement.style;
+    for (const v of ['--clear-top', '--clear-bottom']) root.removeProperty(v);
+    if (!side.classList.contains('open') || !headline || !n.checkVisibility({ visibilityProperty: true })) return;
+    rootClass.toggle('reaches', Math.min(...[...n.children].map(a => a.getBoundingClientRect().left)) < side.offsetWidth + 8);
+    const box = n.getBoundingClientRect();
+    if (rootClass.contains('start')) root.setProperty('--clear-bottom', Math.ceil(innerHeight - box.top + 8) + 'px');
+    else root.setProperty('--clear-top', Math.ceil(box.bottom) + 'px');
   }
   function changed(text) {
     if (text) setStart(false);
@@ -387,11 +404,13 @@
   const pressed = e => !latin.contains(e.target) && !editor.contains(e.target) && !(e.target === page && e.offsetX > page.clientWidth);
   sheet.addEventListener('mousedown', e => { if (!phone.matches && pressed(e)) { e.preventDefault(); editor.focus({ preventScroll: true }); setCaret(getText().length); } });
   sheet.addEventListener('click', e => { if (phone.matches && pressed(e)) { editor.focus({ preventScroll: true }); setCaret(getText().length); } });
-  // On the start screen that includes the strip at the bottom, around the headline. Its links open without taking the cursor away
-  const strip = document.querySelector('.foot'), onStrip = e => rootClass.contains('start') && !e.target.closest('a');
-  strip.addEventListener('mousedown', e => { if (!phone.matches && rootClass.contains('start')) { e.preventDefault(); if (onStrip(e)) editor.focus({ preventScroll: true }); } });
-  strip.addEventListener('click', e => { if (phone.matches && onStrip(e)) editor.focus({ preventScroll: true }); });
-  addEventListener('resize', place);
+  // On the start screen that includes the space around the headline and the disclaimer. Pressing a headline never takes the cursor away
+  for (const strip of [$('news'), document.querySelector('.foot')]) {
+    const writes = e => rootClass.contains('start') && !e.target.closest('a');
+    strip.addEventListener('mousedown', e => { if (phone.matches || !(writes(e) || strip === $('news'))) return; e.preventDefault(); if (writes(e)) editor.focus({ preventScroll: true }); });
+    strip.addEventListener('click', e => { if (phone.matches && writes(e)) editor.focus({ preventScroll: true }); });
+  }
+  addEventListener('resize', () => { place(); clearNews(); });
 
   // Pressing a suggestion or tool must not take focus (or the phone keyboard) away
   for (const el of [box, $('tools'), $('more-menu')]) el.addEventListener('mousedown', e => e.preventDefault());
@@ -483,6 +502,7 @@
     $('shelf').classList.toggle('open', v); $('scrim').hidden = !v;
     if (v) { editor.blur(); hide(); $('btn-shelf-close').focus(); }
     else if (!phone.matches) editor.focus({ preventScroll: true });
+    clearNews();
   }
   $('btn-shelf').onclick = () => shelf(true);
   $('btn-shelf-close').onclick = $('scrim').onclick = () => shelf(false);
@@ -693,6 +713,7 @@
     root.setProperty('--vt', vv.offsetTop + 'px');
     root.setProperty('--kb', Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px');
     document.documentElement.classList.toggle('kb', tallest - vv.height > 140);
+    clearNews();
   }
   vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit);
   addEventListener('orientationchange', () => { tallest = 0; });
@@ -701,8 +722,7 @@
 
   // ── Start ──────────────────────────────────────────────────────────
   function status(cls, text) { const s = $('db-status'); s.className = 'db-status ' + cls; s.lastElementChild.textContent = text; }
-  /** The newest headline, under the start screen. It comes from our own news.json, so a slow news site never slows us down. */
-  let headline = null;
+  /** The newest headline. It comes from our own news.json, so a slow news site never slows us down. */
   function drawNews() {
     if (!headline) return;
     const { title: text, date, url, list: all } = headline, item = $('news-item');
@@ -710,13 +730,22 @@
     item.firstElementChild.innerHTML = named(text);
     item.lastElementChild.textContent = `[${date.replace(/-/g, '.')}.]`;
     item.href = url; $('news-list').href = all;
-    item.title = $('news-list').title = `Opens ${new URL(url).host} in a new tab`;
-    $('news').classList.add('on');
+    $('news-list').title = `Opens ${new URL(url).host} in a new tab`;
+    item.title = text + '\n' + $('news-list').title; // the line is cut short on narrow windows
+    placeNews(); $('news').classList.add('on'); clearNews();
   }
+  function setNews(n) {
+    const ours = /^http:\/\/(kcna\.kp|www\.vok\.rep\.kp)\//;
+    if (!n || typeof n.title !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(n.date) || !ours.test(n.url) || !ours.test(n.list)) return false;
+    headline = n; drawNews(); return true;
+  }
+  // The headline from last time shows at once, so the toolbar doesn't move when the file arrives
+  setNews(store.json('saebyok_news', null));
   async function loadNews() {
-    const n = await fetch('news.json').then(r => (r.ok ? r.json() : null)).catch(() => null), ours = /^http:\/\/(kcna\.kp|www\.vok\.rep\.kp)\//;
-    if (!n || typeof n.title !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(n.date) || !ours.test(n.url) || !ours.test(n.list)) return;
-    headline = n; drawNews();
+    const r = await fetch('news.json').catch(() => null);
+    if (!r) return; // no connection: keep what we have
+    if (setNews(r.ok ? await r.json().catch(() => null) : null)) return store.set('saebyok_news', headline);
+    localStorage.removeItem('saebyok_news'); headline = null; $('news').classList.remove('on');
   }
 
   async function load(url, progress) {

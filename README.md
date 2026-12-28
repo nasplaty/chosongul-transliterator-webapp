@@ -12,7 +12,7 @@ Saebyok is a client-side, predictive web-based text editor that allows users to 
 - **Loanwords** (called Foreign mode before 2.1; **hidden for now**, the code is all still there: remove `hidden` from `#btn-loan` and from its line in How to use, both in `index.html`): type a word from another language as it is spelled, `computer` → 콤퓨터, with a spelled-by-sound fallback.
 - **Romanize:** turns Chosongul back into Latin letters, in DPRK or McCune–Reischauer style. The leaders' names keep their official spelling (`Kim Jong Un`) and stand out as they do in the text.
 - **Documents, My words, undo/redo.** Open `.txt` files (or drop them on the page) and save as `.txt`.
-- **Newest headline** on the start screen, linking to its source (see below).
+- **Newest headline**, linking to its source (see below).
 - **Works offline** after the first visit, and installs as an app.
 
 ## Version number
@@ -25,9 +25,11 @@ Change it near the top of `index.html`:
 
 The small logo, start screen, page title and About text all follow. Then change the `name` line in `manifest.json`, which is what the installed app is called.
 
-## The headline on the start screen
+## The headline
 
 `news.json` holds the newest 경애하는 김정은동지의 혁명활동소식 headline: title, date and links. Visitors load only that small file from our own site, never the news sites.
+
+On the start screen it sits above the disclaimer in the page's own colours. While writing it is a strip above the toolbar in KCNA's colours (`.desk > .news` in `app.css`: background `#fceded`, line under it `#fde4e4`, heading `#d90014`, title `#444`). On phones it hides while you type. It has no animation, and the open sidebar never covers it, because it carries the leader's name.
 
 `.github/workflows/news.yml` runs `.github/scripts/news.mjs` on GitHub four times a day. It reads KCNA's list, or VOK's front page if KCNA doesn't answer, and commits `news.json` when there is something newer. That commit makes Vercel publish the site again. If neither site answers, the last headline stays.
 
