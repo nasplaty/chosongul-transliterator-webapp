@@ -1,11 +1,37 @@
-﻿# 《새벽》 Saebyok
+# 《새벽》 Saebyok
 **A Chosongul Transliterator Webapp**
 
 Saebyok is a client-side, predictive web-based text editor that allows users to type Chosongul (Korean) using the modified DPRK standard of McCune-Reischauer romanization rules. It is designed to be fast, responsive, and completely functional without a backend server.
 
 ## Features
 
-- **Phonetic Transliteration:** Converts typed roman keys into Chosongul in real-time.
-- **Predictive Dictionary:** Uses a frequency-weighted dictionary to suggest the most accurate compound words.
-- **Foreign Loanword Mode:** Specialized toggle to phonetically transcribe non-Korean foreign words.
-- **Progressive Web App (PWA):** Fully mobile-responsive and installable as a PWA on supported devices.
+- **Phonetic typing:** Latin letters become Chosongul as you type. Accents are optional (`choson` or `chosŏn`), and `k' t' p' ch'` give ㅋ ㅌ ㅍ ㅊ.
+- **Verb endings and particles:** `kongbuhayossumnida` → 공부하였습니다, `hakkyoeso` → 학교에서.
+- **Meanings:** short English glosses and hanja help tell homophones apart.
+- **Learning:** words you pick move up next time. Everything stays in the browser.
+- **Foreign mode:** `computer` → 콤퓨터, with a spelled-by-sound fallback.
+- **Romanize:** turns Chosongul back into Latin letters, in DPRK or McCune–Reischauer style.
+- **Documents, My words, `.txt` export, undo/redo.**
+- **Works offline** after the first visit, and installs as an app.
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| `engine.js` | Suggestions, conjugation, romanization. No page code, so it also runs in Node. |
+| `app.js`, `app.css`, `index.html` | The interface |
+| `sw.js` | Offline support |
+| `data/dict.txt`, `data/gloss.txt` | Dictionary and meanings, built by the scripts below |
+
+`db.json` belonged to the previous engine and is no longer loaded.
+
+## Working on it
+
+The scripts live in `tools/`, next to this folder.
+
+```
+node tools/serve.js                                      preview at http://127.0.0.1:8765
+node tools/typing-tests.js                               typing accuracy tests
+python tools/e2e.py                                      browser tests (preview must be running)
+python tools/extract.py && node tools/build-dict.js      rebuild the dictionary
+```

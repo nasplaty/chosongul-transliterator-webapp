@@ -1,0 +1,620 @@
+/**
+ * app.js — Saebyok interface: editor, suggestions, documents, settings.
+ * The language work is all in engine.js.
+ */
+(() => {
+  'use strict';
+  const { Engine, romanize, romanizeRun, loanword, fold, clean } = Saebyok;
+  const $ = id => document.getElementById(id);
+  const phone = matchMedia('(max-width: 820px)');
+  const editor = $('main-editor'), page = $('page'), box = $('candidate-box'), list = $('candidate-list');
+
+  // ── Saved settings ─────────────────────────────────────────────────
+  const store = {
+    get(k, d) { const v = localStorage.getItem(k); return v === null ? d : v; },
+    json(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch { return false; } },
+  };
+  const on = (k, d = true) => store.get(k, String(d)) === 'true';
+
+  // ── Toast ──────────────────────────────────────────────────────────
+  let toastTimer;
+  function toast(msg, action, run) {
+    const t = $('toast'), [text, btn] = t.children;
+    text.textContent = msg;
+    btn.hidden = !action;
+    btn.textContent = action || '';
+    btn.onclick = () => { t.hidden = true; run(); };
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, action ? 6000 : 2200);
+  }
+
+  // ── Editor text and cursor ─────────────────────────────────────────
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const getText = () => editor.textContent.replace(/\u00a0/g, ' ');
+  function toHtml(text) {
+    let h = esc(text);
+    if (on('setting_honorifics')) h = h.replace(/김정은|김일성|김정일/g, '<span class="honorific">$&</span>').replace(/김정숙/g, '<span class="honorific-pink">$&</span>');
+    return text.endsWith('\n') ? h + '<br>' : h;
+  }
+  function selection() {
+    const s = getSelection();
+    if (!s.rangeCount || !editor.contains(s.getRangeAt(0).startContainer)) return saved;
+    const r = s.getRangeAt(0), pre = document.createRange();
+    pre.selectNodeContents(editor);
+    pre.setEnd(r.startContainer, r.startOffset);
+    const a = pre.toString().length;
+    return [a, a + r.toString().length];
+  }
+  let saved = [0, 0];
+  document.addEventListener('selectionchange', () => {
+    if (document.activeElement !== editor) return;
+    saved = selection();
+    if (!box.hidden && buffer()?.start !== shown.start) hide();
+  });
+  function pointAt(offset) {
+    const walk = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+    let n, last = null;
+    while ((n = walk.nextNode())) { if (offset <= n.length) return [n, offset]; offset -= n.length; last = n; }
+    return last ? [last, last.length] : [editor, 0];
+  }
+  function rangeOf(a, b) { const r = document.createRange(); r.setStart(...pointAt(a)); r.setEnd(...pointAt(b)); return r; }
+  function setCaret(a) {
+    const r = rangeOf(a, a), s = getSelection();
+    s.removeAllRanges(); s.addRange(r);
+    saved = [a, a];
+    const c = caretBox(a), p = page.getBoundingClientRect();
+    if (c.bottom > p.bottom - 12) page.scrollTop += c.bottom - p.bottom + 40;
+    else if (c.top < p.top) page.scrollTop -= p.top - c.top + 20;
+  }
+  function caretBox(a) {
+    const text = getText();
+    const r = a < text.length && text[a] !== '\n' ? rangeOf(a, a + 1) : rangeOf(a, a);
+    const b = r.getClientRects()[0];
+    if (b && b.height) return b;
+    if (a > 0 && text[a - 1] !== '\n') { const q = rangeOf(a - 1, a).getClientRects(); const e = q[q.length - 1]; if (e) return new DOMRect(e.right, e.top, 0, e.height); }
+    const e = editor.getBoundingClientRect(), lh = parseFloat(getComputedStyle(editor).lineHeight);
+    const br = editor.querySelector('br');
+    return new DOMRect(e.left, br && a === text.length ? editor.getBoundingClientRect().top + (text.split('\n').length - 1) * lh : e.top, 0, lh);
+  }
+
+  /** Put new text in the editor and place the cursor. */
+  function write(text, caret) {
+    const h = toHtml(text);
+    if (editor.innerHTML !== h) editor.innerHTML = h;
+    if (document.activeElement === editor || !phone.matches) { editor.focus({ preventScroll: true }); setCaret(caret); } else saved = [caret, caret];
+    changed(text);
+  }
+  function changed(text) {
+    $('welcome').hidden = text.length > 0;
+    doc.text = text; doc.updated = Date.now();
+    saveSoon(); drawCounts(text); drawLatin(text); drawTools();
+  }
+
+  // ── Undo history (the browser's own is lost whenever words convert) ─
+  let past = [], future = [], lastKind = '', lastTime = 0;
+  function record(kind, text, caret) {
+    const now = Date.now(), top = past[past.length - 1];
+    if (top && top.t === text) { top.c = caret; return; }
+    if (kind === 'type' && lastKind === 'type' && now - lastTime < 900 && past.length > 1 && !/\s$/.test(text.slice(0, caret))) past[past.length - 1] = { t: text, c: caret };
+    else past.push({ t: text, c: caret });
+    if (past.length > 300) past.shift();
+    future = []; lastKind = kind; lastTime = now;
+  }
+  function travel(from, to) {
+    if (from === past ? past.length < 2 : !future.length) return;
+    to.push(from.pop());
+    const s = past[past.length - 1];
+    lastKind = 'undo'; hide();
+    write(s.t, s.c);
+    kept = buffer()?.start ?? -1; // an undone word stays in Latin letters
+    drawTools();
+  }
+  const undo = () => travel(past, future);
+  const redo = () => { if (!future.length) return; past.push(future.pop()); const s = past[past.length - 1]; lastKind = 'redo'; hide(); write(s.t, s.c); };
+
+  function replace(a, b, str, caret = a + str.length, kind = 'edit') {
+    const t = getText();
+    const next = t.slice(0, a) + str + t.slice(b);
+    record(kind, next, caret);
+    write(next, caret);
+  }
+
+  // ── The word being typed ───────────────────────────────────────────
+  let kept = -1; // start of a word the person chose to leave in Latin letters
+  function buffer(at) {
+    let [a, b] = selection();
+    if (a !== b) return null;
+    if (at !== undefined) a = at;
+    const before = getText().slice(0, a);
+    const m = before.match(/[A-Za-zŏŭŎŬ'’]+$/);
+    if (m) {
+      const w = m[0].replace(/^['’]+/, '');
+      if (w && (!/['’]$/.test(w) || /[ktph]['’]$/i.test(w))) return { start: a - w.length, end: a, text: w };
+    }
+    if (/["']$/.test(before)) return { start: a - 1, end: a, text: before[a - 1], quote: true };
+    return null;
+  }
+  const before = start => {
+    const t = getText().slice(0, start), m = t.match(/([가-힣]+)( ?)$/);
+    return m ? { prev: m[1], attached: !m[2] } : { prev: '', attached: false };
+  };
+
+  // ── Suggestions ────────────────────────────────────────────────────
+  let eng = null, gloss = '', foreign = false, timer = 0;
+  let shown = { start: -1, end: -1, text: '', items: [], at: 0 };
+  const PAGE = 10;
+
+  function refresh() {
+    clearTimeout(timer); timer = 0;
+    const b = buffer();
+    if (!b) { kept = -1; return hide(); }
+    if (b.start === kept) return hide();
+    kept = -1;
+    if (b.quote) { show(b, [{ word: '《》', kind: 'mark' }, { word: '〈〉', kind: 'mark' }]); return; }
+    if (!eng) return;
+    const c = before(b.start);
+    show(b, eng.suggest(b.text, { ...c, foreign, loans: foreign ? loans : null }));
+  }
+  function show(b, items) {
+    if (!items.length) return hide();
+    shown = { ...b, items, at: 0 };
+    box.hidden = false;
+    setExpanded(false);
+    drawList();
+    if (window.Highlight && CSS.highlights) CSS.highlights.set('typing', new Highlight(rangeOf(b.start, b.end)));
+  }
+  function hide() {
+    clearTimeout(timer); timer = 0;
+    if (box.hidden) return;
+    box.hidden = true;
+    shown = { start: -1, end: -1, text: '', items: [], at: 0 };
+    window.CSS?.highlights?.delete('typing');
+  }
+  function drawList() {
+    const { items, at } = shown;
+    const first = phone.matches ? 0 : Math.floor(at / PAGE) * PAGE;
+    const view = phone.matches ? items : items.slice(first, first + PAGE);
+    list.replaceChildren(...view.map((x, i) => {
+      const li = document.createElement('li');
+      li.className = 'cand-item' + (first + i === at ? ' on' : '') + (x.kind === 'guess' ? ' guess' : '');
+      li.setAttribute('role', 'option'); li.setAttribute('aria-selected', first + i === at);
+      li.dataset.i = first + i;
+      const num = document.createElement('span'); num.className = 'cand-num'; num.textContent = (i + 1) % 10;
+      const w = document.createElement('span'); w.className = 'cand-word'; w.lang = 'ko'; w.textContent = x.word;
+      if (on('setting_honorifics')) { if (/^(김정은|김일성|김정일)$/.test(x.word)) w.classList.add('honorific'); if (x.word === '김정숙') w.classList.add('honorific-pink'); }
+      const info = document.createElement('span'); info.className = 'cand-info'; info.textContent = describe(x);
+      li.append(num, w, info);
+      return li;
+    }));
+    const cur = items[at], meaning = cur && meaningOf(cur);
+    $('cand-note').textContent = items[0].kind === 'guess' ? 'Not in the dictionary, spelled by sound'
+      : meaning && meaning.hanja && on('setting_gloss') ? `${cur.base || cur.word} ${meaning.hanja}` : 'Space to use, Esc to keep Latin';
+    $('cand-prev').disabled = first === 0;
+    $('cand-next').disabled = first + PAGE >= items.length;
+    list.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    place();
+  }
+  function place() {
+    if (box.hidden) return;
+    if (phone.matches) { box.style.left = box.style.top = ''; return; }
+    const c = caretBox(shown.start), h = box.offsetHeight, w = box.offsetWidth;
+    const below = c.bottom + 8;
+    const top = below + h < innerHeight - 8 ? below : Math.max(8, c.top - h - 8);
+    box.style.top = top + 'px';
+    box.style.left = Math.max(8, Math.min(c.left - 40, innerWidth - w - 12)) + 'px';
+  }
+  function move(d) {
+    const n = Math.max(0, Math.min(shown.items.length - 1, shown.at + d));
+    if (n !== shown.at) { shown.at = n; drawList(); }
+  }
+  function turn(d) {
+    const p = Math.floor(shown.at / PAGE) + d;
+    if (p >= 0 && p * PAGE < shown.items.length) { shown.at = p * PAGE; drawList(); }
+  }
+  function setExpanded(v) { box.classList.toggle('open', v); $('btn-expand').setAttribute('aria-expanded', v); $('btn-expand').setAttribute('aria-label', v ? 'Show fewer suggestions' : 'Show all suggestions'); }
+
+  /** Swap the typed letters for the chosen word. `extra` counts characters typed after them. */
+  function commit(i = shown.at, extra = 0) {
+    const x = shown.items[i];
+    if (!x) return false;
+    const { start, end, text } = shown;
+    const mark = x.kind === 'mark';
+    const space = !mark && on('setting_space', false) && !/^\s/.test(getText().slice(end + extra)) ? ' ' : '';
+    if (!mark && on('setting_learn')) { eng.learn(text, x.word, before(start).prev); saveMemory(); }
+    hide();
+    replace(start, end + extra, x.word + space, start + (mark ? 1 : x.word.length + space.length), 'commit');
+    return true;
+  }
+  /** Make sure the list matches what is typed right now (fast typists beat the timer). */
+  function settle() {
+    if (timer) refresh();
+    return !box.hidden && shown.start !== kept;
+  }
+
+  // ── Meanings ───────────────────────────────────────────────────────
+  const glossCache = new Map();
+  function glossOf(word) {
+    if (!gloss) return null;
+    if (glossCache.has(word)) return glossCache.get(word);
+    let lo = 0, hi = gloss.length, out = null;
+    while (lo < hi) {
+      const s = gloss.lastIndexOf('\n', ((lo + hi) >> 1) - 1) + 1, from = Math.max(s, lo);
+      const e = gloss.indexOf('\n', from), line = gloss.slice(from, e < 0 ? gloss.length : e), tab = line.indexOf('\t');
+      const w = line.slice(0, tab);
+      if (w === word) { const [, en, hanja] = line.split('\t'); out = { en, hanja: hanja || '' }; break; }
+      if (w < word) lo = from + line.length + 1; else hi = from;
+    }
+    if (glossCache.size > 4000) glossCache.clear();
+    glossCache.set(word, out);
+    return out;
+  }
+  const meaningOf = x => glossOf(x.word) || (x.base ? glossOf(x.base) : null);
+  function describe(x) {
+    if (x.kind === 'own') return 'my word';
+    if (x.kind === 'title') return '★';
+    if (!on('setting_gloss')) return '';
+    return meaningOf(x)?.en || (x.kind === 'guess' ? 'by sound' : '');
+  }
+  // English → Chosongul, read backwards out of the meanings
+  let english = null;
+  function loans(raw) {
+    if (!gloss) return [];
+    if (!english) {
+      english = new Map();
+      for (const line of gloss.split('\n')) {
+        const [w, en] = line.split('\t');
+        if (!en) continue;
+        for (const g of en.toLowerCase().split(/[,;] /)) {
+          const k = g.replace(/^(a|an|the) /, '');
+          const m = k.match(/^(?:[a-z]+ )?([a-z]+)$/); // "computer", and "electronic computer"
+          if (m) { const a = english.get(m[1]); if (a) a.push(w); else english.set(m[1], [w]); }
+        }
+      }
+    }
+    const sound = fold(romanizeRun(loanword(raw)[0] || '가'));
+    const near = w => { const k = fold(romanizeRun(w)); let n = 0; for (const c of new Set(k.replace(/[aeiou]/g, ''))) if (sound.includes(c)) n++; return (k[0] === sound[0] ? 2 : 0) + n / Math.max(2, k.length / 2); };
+    return (english.get(raw) || []).map(w => [w, near(w) * 2 + (eng.has(w)?.[1] || 0) * 0.4 - w.length * 0.3]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
+  }
+
+  // ── Editor events ──────────────────────────────────────────────────
+  editor.addEventListener('beforeinput', e => {
+    const t = e.inputType;
+    if (t === 'historyUndo') { e.preventDefault(); return undo(); }
+    if (t === 'historyRedo') { e.preventDefault(); return redo(); }
+    if (t.startsWith('format')) return e.preventDefault();
+    const enter = t === 'insertParagraph' || t === 'insertLineBreak';
+    if ((enter || (t === 'insertText' && e.data === ' ')) && e.cancelable && !(e.isComposing && !enter)) {
+      if (settle()) { e.preventDefault(); commit(); return; }
+      if (enter) { e.preventDefault(); const [a, b] = selection(); replace(a, b, '\n'); }
+    }
+  });
+  editor.addEventListener('input', e => {
+    const text = getText(), [caret] = selection();
+    // Phone keyboards can send a whole word with its space at once: convert it afterwards
+    if (eng && e.data?.endsWith(' ')) {
+      const b = buffer(caret - 1);
+      if (b && !b.quote && b.start !== kept) {
+        if (shown.start !== b.start || shown.text !== b.text) shown = { ...b, items: eng.suggest(b.text, { ...before(b.start), foreign, loans: foreign ? loans : null }), at: 0 };
+        if (commit(shown.at, 1)) return;
+      }
+    }
+    if (!e.isComposing && editor.innerHTML !== toHtml(text)) { editor.innerHTML = toHtml(text); setCaret(caret); }
+    record('type', text, caret);
+    changed(text);
+    clearTimeout(timer);
+    if (buffer()) timer = setTimeout(refresh, box.hidden ? 60 : 25); else refresh();
+  });
+  editor.addEventListener('paste', e => {
+    e.preventDefault();
+    const [a, b] = selection();
+    hide();
+    replace(a, b, e.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n'));
+  });
+  editor.addEventListener('drop', e => {
+    const s = e.dataTransfer.getData('text/plain');
+    if (!s) return;
+    e.preventDefault();
+    const [, b] = saved; replace(b, b, s);
+  });
+  editor.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+      const k = e.key.toLowerCase();
+      if (k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+      else if (k === 'y') { e.preventDefault(); redo(); }
+      return;
+    }
+    if (e.key === 'Tab') return hide();
+    if (e.altKey || e.isComposing) return;
+    if (/^[0-9]$/.test(e.key) && !phone.matches && settle()) {
+      const first = Math.floor(shown.at / PAGE) * PAGE, i = first + ((+e.key + 9) % 10);
+      if (shown.items[i]) { e.preventDefault(); commit(i); }
+      return;
+    }
+    if (box.hidden) return;
+    const act = { ArrowDown: () => move(1), ArrowUp: () => move(-1), ArrowRight: () => turn(1), ArrowLeft: () => turn(-1), PageDown: () => turn(1), PageUp: () => turn(-1), Escape: () => { kept = shown.start; hide(); } }[e.key];
+    if (act) { e.preventDefault(); act(); }
+  });
+  editor.addEventListener('blur', () => { if (!phone.matches) hide(); });
+  page.addEventListener('scroll', place, { passive: true });
+  page.addEventListener('mousedown', e => { if (e.target === page) { e.preventDefault(); editor.focus(); setCaret(getText().length); } });
+  addEventListener('resize', place);
+
+  // Pressing a suggestion or tool must not take focus (or the phone keyboard) away
+  for (const el of [box, $('tools')]) el.addEventListener('mousedown', e => e.preventDefault());
+  list.addEventListener('click', e => { const li = e.target.closest('.cand-item'); if (li) commit(+li.dataset.i); });
+  $('btn-expand').onclick = () => setExpanded(!box.classList.contains('open'));
+  $('cand-prev').onclick = () => turn(-1);
+  $('cand-next').onclick = () => turn(1);
+  $('examples').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    editor.focus();
+    replace(0, getText().length, b.dataset.q);
+    refresh();
+  });
+
+  // ── Documents ──────────────────────────────────────────────────────
+  let docs = store.json('saebyok_docs', null), doc;
+  const blank = (text = '') => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: '', text, updated: Date.now() });
+  if (!Array.isArray(docs) || !docs.length) {
+    const old = localStorage.getItem('choson_editor_saved'); // text from the previous version
+    const holder = new DOMParser().parseFromString(old || '', 'text/html').body;
+    docs = [blank(holder.textContent)];
+  }
+  const nameOf = d => d.title || d.text.trim().split('\n')[0].slice(0, 40) || 'Untitled';
+  let saveTimer, warned = false;
+  function saveNow() {
+    clearTimeout(saveTimer);
+    const ok = store.set('saebyok_docs', docs) && store.set('saebyok_open', doc.id);
+    if (!ok && !warned) { warned = true; toast('This browser is out of space, so new text isn’t being saved. Copy or export it.'); }
+    drawDocs();
+  }
+  const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); };
+  addEventListener('pagehide', saveNow);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+  // Another tab changed the documents: keep both sets of work
+  addEventListener('storage', e => {
+    if (e.key !== 'saebyok_docs' || !e.newValue) return;
+    let theirs; try { theirs = JSON.parse(e.newValue); } catch { return; }
+    docs = theirs.map(d => (d.id === doc.id ? doc : d));
+    if (!docs.includes(doc)) docs.unshift(doc);
+    drawDocs();
+  });
+
+  function open(d) {
+    doc = d;
+    hide(); kept = -1;
+    past = [{ t: d.text, c: d.text.length }]; future = []; lastKind = '';
+    editor.innerHTML = toHtml(d.text);
+    saved = [d.text.length, d.text.length];
+    $('doc-title').value = d.title;
+    $('doc-title').placeholder = 'Untitled';
+    $('welcome').hidden = d.text.length > 0;
+    page.scrollTop = 0;
+    drawCounts(d.text); drawLatin(d.text); drawTools(); drawDocs();
+    store.set('saebyok_open', d.id);
+    if (!phone.matches) { editor.focus({ preventScroll: true }); setCaret(d.text.length); }
+  }
+  function drawDocs() {
+    $('doc-list').replaceChildren(...docs.map(d => {
+      const li = document.createElement('li'); li.className = 'doc' + (d === doc ? ' on' : '');
+      const b = document.createElement('button'); b.className = 'doc-open'; if (d === doc) b.setAttribute('aria-current', 'true');
+      const t = document.createElement('b'); t.textContent = nameOf(d);
+      const s = document.createElement('small'); s.textContent = when(d.updated);
+      b.append(t, s); b.onclick = () => { if (d !== doc) { saveNow(); open(d); } shelf(false); };
+      const x = document.createElement('button'); x.className = 'doc-del'; x.setAttribute('aria-label', 'Delete ' + nameOf(d));
+      x.innerHTML = '<svg><use href="#i-trash"/></svg>'; x.onclick = () => remove(d);
+      li.append(b, x);
+      return li;
+    }));
+  }
+  function when(t) {
+    const d = new Date(t), today = new Date();
+    return d.toDateString() === today.toDateString() ? 'Today, ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+      : d.toLocaleDateString([], { day: 'numeric', month: 'short', ...(d.getFullYear() !== today.getFullYear() && { year: 'numeric' }) });
+  }
+  function remove(d) {
+    const i = docs.indexOf(d);
+    if (i < 0) return;
+    docs.splice(i, 1);
+    const spare = docs.length ? null : blank();
+    if (spare) docs.push(spare);
+    if (d === doc) open(docs[Math.min(i, docs.length - 1)]);
+    saveNow();
+    toast(`Deleted “${nameOf(d)}”`, 'Undo', () => {
+      if (spare && !spare.text && docs.includes(spare)) docs.splice(docs.indexOf(spare), 1);
+      docs.splice(Math.min(i, docs.length), 0, d); open(d); saveNow();
+    });
+  }
+  $('btn-new').onclick = () => { shelf(false); if (!doc.text && !doc.title) return editor.focus(); saveNow(); const d = blank(); docs.unshift(d); open(d); saveNow(); editor.focus(); };
+  $('doc-title').addEventListener('input', e => { doc.title = e.target.value.trim(); saveSoon(); });
+  $('doc-title').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); editor.focus(); setCaret(saved[1]); } });
+
+  function shelf(v) { $('shelf').classList.toggle('open', v); $('scrim').hidden = !v; if (v) { editor.blur(); hide(); if (phone.matches) $('btn-shelf-close').focus(); } }
+  $('btn-shelf').onclick = () => shelf(true);
+  $('btn-shelf-close').onclick = $('scrim').onclick = () => shelf(false);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && $('shelf').classList.contains('open')) shelf(false); });
+
+  // ── Copy, export, clear ────────────────────────────────────────────
+  async function copy(text) {
+    if (!text.trim()) return toast('Nothing to copy yet');
+    try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Couldn’t copy. Select the text and copy it yourself.'); }
+  }
+  $('btn-copy').onclick = () => copy(getText());
+  $('btn-latin-copy').onclick = () => copy($('latin-text').textContent);
+  async function exportText() {
+    const text = getText();
+    if (!text.trim()) return toast('Nothing to save yet');
+    const name = nameOf(doc).replace(/[\\/:*?"<>|]/g, ' ').trim() + '.txt';
+    const file = new File([text.replace(/\n/g, '\r\n')], name, { type: 'text/plain' });
+    if (phone.matches && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (err) { if (err.name === 'AbortError') return; } }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Saved ' + name);
+  }
+  function clear() {
+    if (!getText()) return;
+    hide(); replace(0, getText().length, '');
+    toast('Text cleared', 'Undo', undo);
+  }
+  $('btn-export').onclick = $('t-export').onclick = exportText;
+  $('btn-clear').onclick = $('t-clear').onclick = clear;
+  $('t-undo').onclick = undo; $('t-redo').onclick = redo;
+  $('t-quote').onclick = () => { const [a, b] = selection(); const t = getText().slice(a, b); replace(a, b, `《${t}》`, a + 1 + t.length); };
+  function drawTools() { $('t-undo').disabled = past.length < 2; $('t-redo').disabled = !future.length; $('t-clear').disabled = $('t-export').disabled = !doc.text; }
+  function drawCounts(t) {
+    const n = [...t.replace(/\s/g, '')].length, w = (t.match(/\S+/g) || []).length;
+    $('counts').textContent = n ? `${n.toLocaleString()} character${n === 1 ? '' : 's'}, ${w.toLocaleString()} word${w === 1 ? '' : 's'}` : '';
+  }
+
+  // ── Romanize ───────────────────────────────────────────────────────
+  const latin = $('latin');
+  $('latin-style').value = store.get('latin_style', 'kp');
+  $('latin-marks').checked = on('latin_marks');
+  function drawLatin(t = getText()) { if (!latin.hidden) $('latin-text').textContent = romanize(t, { style: $('latin-style').value, marks: $('latin-marks').checked }); }
+  $('latin-style').onchange = e => { store.set('latin_style', e.target.value); drawLatin(); };
+  $('latin-marks').onchange = e => { store.set('latin_marks', String(e.target.checked)); drawLatin(); };
+  $('btn-reverse').onclick = () => { latin.hidden = !latin.hidden; $('btn-reverse').setAttribute('aria-pressed', !latin.hidden); drawLatin(); place(); };
+
+  // ── Typing mode ────────────────────────────────────────────────────
+  function setMode(f) {
+    foreign = f;
+    $('mode-kp').setAttribute('aria-checked', !f); $('mode-foreign').setAttribute('aria-checked', f);
+    if (!phone.matches || document.activeElement === editor) editor.focus();
+    refresh();
+  }
+  for (const id of ['mode-kp', 'mode-foreign']) { $(id).addEventListener('mousedown', e => e.preventDefault()); $(id).onclick = () => setMode(id === 'mode-foreign'); }
+
+  // ── My words ───────────────────────────────────────────────────────
+  let words = store.json('saebyok_words', []);
+  const reading = w => romanize(w, { marks: false });
+  function drawWords() {
+    $('word-list').replaceChildren(...words.map(w => {
+      const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'), x = document.createElement('button');
+      b.textContent = w.word; b.lang = 'ko'; s.textContent = w.reading || reading(w.word);
+      x.className = 'icon-btn'; x.setAttribute('aria-label', 'Remove ' + w.word); x.innerHTML = '<svg><use href="#i-trash"/></svg>';
+      x.onclick = () => { words = words.filter(y => y !== w); saveWords(); };
+      li.append(b, s, x); return li;
+    }));
+  }
+  function saveWords() { store.set('saebyok_words', words); eng?.setOwnWords(words); drawWords(); }
+  $('word-ko').addEventListener('input', e => { const w = e.target.value.trim(); $('word-la').placeholder = /^[가-힣]+$/.test(w) ? reading(w) : 'Filled in for you'; });
+  $('word-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const word = $('word-ko').value.trim(), la = $('word-la').value.trim(), err = $('word-error');
+    err.hidden = true;
+    if (!/^[가-힣]+$/.test(word)) { err.textContent = 'Use Chosongul only, with no spaces.'; err.hidden = false; return $('word-ko').focus(); }
+    if (la && !clean(la)) { err.textContent = 'Use Latin letters for how you type it.'; err.hidden = false; return $('word-la').focus(); }
+    words = [{ word, reading: la }, ...words.filter(w => w.word !== word)];
+    saveWords(); e.target.reset(); $('word-la').placeholder = 'Filled in for you'; $('word-ko').focus();
+  });
+
+  // ── Dialogs ────────────────────────────────────────────────────────
+  for (const [btn, dlg] of [['btn-tutorial', 'tutorial-modal'], ['btn-words', 'words-modal'], ['btn-settings', 'settings-modal']]) $(btn).onclick = () => { shelf(false); $(dlg).showModal(); };
+  for (const d of document.querySelectorAll('dialog')) {
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+    d.addEventListener('close', () => { if (!phone.matches) { editor.focus({ preventScroll: true }); setCaret(saved[1]); } });
+  }
+
+  // ── Settings ───────────────────────────────────────────────────────
+  const themeNow = () => store.get('setting_theme', store.get('setting_light_theme', 'false') === 'true' ? 'light' : 'dark');
+  const systemLight = matchMedia('(prefers-color-scheme: light)');
+  function applyTheme() {
+    const t = themeNow(), real = t === 'auto' ? (systemLight.matches ? 'light' : 'dark') : t;
+    document.documentElement.dataset.theme = real;
+    document.querySelector('meta[name=theme-color]').content = real === 'light' ? '#e3ebf7' : '#0c0e20';
+    for (const b of $('theme-pick').children) b.setAttribute('aria-checked', b.dataset.themeSet === t);
+  }
+  $('theme-pick').onclick = e => { const t = e.target.dataset.themeSet; if (t) { store.set('setting_theme', t); applyTheme(); } };
+  systemLight.addEventListener('change', applyTheme);
+  applyTheme();
+
+  const root = document.documentElement.style;
+  const font = $('font-selector');
+  font.value = store.get('choson_font', font.options[0].value);
+  if (font.selectedIndex < 0) font.selectedIndex = 0;
+  const applyFont = () => root.setProperty('--font-korean', font.value);
+  font.onchange = () => { store.set('choson_font', font.value); applyFont(); };
+  applyFont();
+
+  const sizeKey = () => (phone.matches ? 'mobile_font_size' : 'pc_font_size');
+  function applySize(v) {
+    const s = Math.max(14, Math.min(48, +v || +store.get(sizeKey(), phone.matches ? 22 : 26)));
+    if (v) store.set(sizeKey(), String(s));
+    root.setProperty('--text-size', s + 'px');
+    $('size-slider').value = s; $('size-val').textContent = $('text-size-indicator').textContent = s;
+    place();
+    return s;
+  }
+  $('size-slider').oninput = e => applySize(e.target.value);
+  $('btn-text-decrease').onclick = () => applySize(applySize() - 2);
+  $('btn-text-increase').onclick = () => applySize(applySize() + 2);
+  phone.addEventListener('change', () => { applySize(); shelf(false); hide(); });
+  applySize();
+
+  for (const [id, key, def, after] of [
+    ['set-gloss', 'setting_gloss', true], ['set-space', 'setting_space', false], ['set-learn', 'setting_learn', true],
+    ['set-splash', 'setting_splash_screen', true], ['set-honorifics', 'setting_honorifics', true, () => { editor.innerHTML = toHtml(getText()); }],
+  ]) { const el = $(id); if (localStorage.getItem(key) === null) store.set(key, String(def)); el.checked = on(key); el.onchange = () => { store.set(key, String(el.checked)); after?.(); }; }
+
+  let memTimer;
+  const saveMemory = () => { clearTimeout(memTimer); memTimer = setTimeout(() => store.set('saebyok_memory', eng.memory), 800); };
+  $('btn-forget').onclick = () => { if (eng) eng.memory = { picks: {}, pairs: {} }; clearTimeout(memTimer); localStorage.removeItem('saebyok_memory'); toast('Learned words forgotten'); };
+
+  // ── Phone keyboard: keep everything inside the part you can see ────
+  const vv = window.visualViewport;
+  let tallest = 0;
+  function fit() {
+    if (!vv || !phone.matches) { for (const p of ['--vh', '--vt', '--kb']) root.removeProperty(p); document.documentElement.classList.remove('kb'); return; }
+    tallest = Math.max(tallest, vv.height);
+    root.setProperty('--vh', vv.height + 'px');
+    root.setProperty('--vt', vv.offsetTop + 'px');
+    root.setProperty('--kb', Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px');
+    document.documentElement.classList.toggle('kb', tallest - vv.height > 140);
+  }
+  vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit);
+  addEventListener('orientationchange', () => { tallest = 0; });
+  phone.addEventListener('change', fit);
+  fit();
+
+  // ── Start ──────────────────────────────────────────────────────────
+  function status(cls, text) { const s = $('db-status'); s.className = 'db-status ' + cls; s.lastElementChild.textContent = text; }
+  async function load(url, progress) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (!progress || !r.body) return r.text();
+    const dec = new TextDecoder(), rd = r.body.getReader(), out = [];
+    let n = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; out.push(dec.decode(value, { stream: true })); progress(n); }
+    return out.join('') + dec.decode();
+  }
+  async function start() {
+    status('loading', 'Loading dictionary');
+    try {
+      const text = await load('data/dict.txt', n => status('loading', `Loading dictionary, ${(n / 1e6).toFixed(1)} MB`));
+      eng = new Engine(text);
+      const m = store.json('saebyok_memory', null);
+      if (m?.picks && m?.pairs) eng.memory = m;
+      eng.setOwnWords(words);
+      status('ready', 'Dictionary ready');
+      if (buffer()) refresh();
+      gloss = await load('data/gloss.txt').catch(() => '');
+      if (!box.hidden) drawList();
+    } catch (err) {
+      console.error('[Saebyok]', err);
+      status('error', 'Dictionary didn’t load');
+      toast('The dictionary didn’t load. Check your connection.', 'Try again', start);
+    }
+  }
+  open(docs.find(d => d.id === store.get('saebyok_open', '')) || docs[0]);
+  drawWords();
+  start();
+
+  const firstVisit = () => { if (store.get('saebyok_tutorial_seen', '') !== 'true') { store.set('saebyok_tutorial_seen', 'true'); $('tutorial-modal').showModal(); } };
+  if ($('splash-quote-screen')?.hidden === false) addEventListener('splash-done', firstVisit, { once: true }); else firstVisit();
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();

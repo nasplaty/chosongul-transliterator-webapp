@@ -1,3 +1,5 @@
-﻿img/oldandroid-chrome-512x512.png
-fonts/PIC-LongGothic-Light-*
+img/oldandroid-chrome-512x512.png
+img/SaebyokLogo*.webp
+fonts/*.woff
 fonts/stylesheet.css
+db.json

@@ -1,64 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>404 — 새벽 1.0</title>
-  <meta name="theme-color" content="#07080E" />
+  <title>Page not found | 새벽</title>
+  <meta name="theme-color" content="#0c0e20" />
   <meta name="robots" content="noindex" />
-  <link rel="icon" type="image/x-icon" href="img/favicon.ico" />
-  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16x16.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="ime.css" />
+  <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
+  <link rel="stylesheet" href="/app.css" />
   <style>
-    .error-page {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      text-align: center;
-      padding: 2rem;
-      gap: 1.5rem;
-    }
-    .error-logo { height: 56px; opacity: 0.85; margin-bottom: 0.5rem; }
-    .error-code {
-      font-size: clamp(5rem, 15vw, 8rem);
-      font-weight: 700;
-      color: #ffffff;
-      line-height: 1;
-      letter-spacing: -2px;
-    }
-    .error-title {
-      font-size: clamp(1.1rem, 3vw, 1.4rem);
-      font-weight: 500;
-      color: var(--text-primary);
-      margin-top: -0.5rem;
-    }
-    .error-desc {
-      font-size: 0.95rem;
-      color: var(--text-secondary);
-      max-width: 360px;
-      line-height: 1.6;
-    }
-    .divider-line {
-      width: 48px; height: 2px;
-      background: linear-gradient(135deg, #a78bfa, #06b6d4);
-      border-radius: 2px; opacity: 0.5;
-    }
+    .lost { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 24px; }
+    .lost img { width: 260px; height: auto; }
+    .lost h1 { font-size: 30px; font-weight: 600; line-height: 1.2; }
+    .lost p { color: var(--soft); font-size: 16px; }
+    .lost a { margin-top: 12px; padding: 10px 20px; border-radius: 8px; background: var(--gold); color: var(--on-gold); font-weight: 600; text-decoration: none; }
   </style>
 </head>
 <body>
-  <div class="bg-orbs" aria-hidden="true"></div>
-  <div class="error-page">
-    <img src="img/saebyoklogo2.png" alt="새벽" class="error-logo" />
-    <div class="error-code">404</div>
-    <p class="error-title">Page Not Found</p>
-    <div class="divider-line"></div>
-    <p class="error-desc">The page you're looking for doesn't exist or may have been moved.</p>
-  </div>
+  <svg class="ridges" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="r1" d="M0 250 C90 236 150 214 232 206 C300 199 330 176 402 168 C452 162 480 128 540 112 C566 105 590 74 622 62 L650 56 C668 66 690 60 712 70 C742 82 770 66 802 74 C826 80 846 60 872 66 C906 78 930 108 978 124 C1040 146 1080 170 1150 176 C1230 184 1290 214 1372 212 C1450 212 1530 236 1600 240 V420 H0Z"/>
+    <path class="r2" d="M0 300 C80 292 128 254 206 250 C276 246 318 286 392 280 C462 274 500 226 574 218 C640 212 684 258 756 262 C830 266 876 222 950 214 C1030 206 1070 250 1146 262 C1226 274 1276 238 1356 236 C1440 234 1520 276 1600 270 V420 H0Z"/>
+    <path class="r3" d="M0 344 C120 352 190 306 300 308 C410 310 470 356 590 352 C700 348 760 310 880 312 C1010 316 1070 360 1190 354 C1320 348 1400 308 1600 326 V420 H0Z"/>
+    <path class="r4" d="M0 392 C200 366 340 392 560 386 C800 380 960 362 1180 382 C1340 394 1480 376 1600 380 V420 H0Z"/>
+  </svg>
+  <main class="lost">
+    <img src="/img/brush.webp" alt="새벽" width="600" height="305" />
+    <h1>This page doesn’t exist</h1>
+    <p>It may have moved, or the address has a typo.</p>
+    <a href="/">Go to the editor</a>
+  </main>
 </body>
 </html>
